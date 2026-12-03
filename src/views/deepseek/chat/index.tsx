@@ -5,7 +5,11 @@ const DeepSeekChatPage = () => {
   const [params] = useSearchParams()
   const model = params.get('model') || ''
 
-  return <AiChatPanel model={model} assistantName="DeepSeek" endpoint="/deepseek/completions" />
+  return (
+    <div className="page-shell">
+      <AiChatPanel model={model} assistantName="DeepSeek" endpoint="/deepseek/completions" />
+    </div>
+  )
 }
 
 export default DeepSeekChatPage

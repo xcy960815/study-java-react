@@ -5,7 +5,10 @@ const NotFoundPage = () => {
   const navigate = useNavigate()
 
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-50">
+    <div
+      className="flex h-screen items-center justify-center"
+      style={{ background: 'var(--app-bg-canvas)' }}
+    >
       <Result
         status="404"
         title="404"

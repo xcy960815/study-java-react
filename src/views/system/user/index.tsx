@@ -219,67 +219,75 @@ const UserList: React.FC = () => {
   ]
 
   return (
-    <div className="system-user-page user-page">
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="nickName" label="用户昵称">
-          <Input
-            placeholder="请输入用户昵称"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="loginName" label="登陆账号">
-          <Input
-            placeholder="请输入登陆账号"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="roleIds" label="角色">
-          <Select placeholder="请选择角色" mode="multiple" style={{ width: 200 }} allowClear>
-            {roleList.map((role) => (
-              <Option key={role.id} value={role.id}>
-                {role.roleName}
-              </Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" onClick={handleSearch}>
-              搜索
-            </Button>
-            <Button onClick={handleReset}>重置</Button>
-          </Space>
-        </Form.Item>
-      </Form>
+    <div className="page-shell system-user-page user-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">用户管理</h1>
+          <p className="page-header__desc">管理系统用户账号与角色分配</p>
+        </div>
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="nickName" label="用户昵称">
+            <Input
+              placeholder="请输入用户昵称"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="loginName" label="登陆账号">
+            <Input
+              placeholder="请输入登陆账号"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="roleIds" label="角色">
+            <Select placeholder="请选择角色" mode="multiple" style={{ width: 200 }} allowClear>
+              {roleList.map((role) => (
+                <Option key={role.id} value={role.id}>
+                  {role.roleName}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button type="primary" onClick={handleSearch}>
+                搜索
+              </Button>
+              <Button onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
 
-      <Space style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增用户
-        </Button>
-      </Space>
-
-      <Table
-        columns={columns}
-        dataSource={tableData}
-        rowKey="id"
-        loading={loading}
-        pagination={{
-          current: pagination.current,
-          pageSize: pagination.pageSize,
-          total: total,
-          showSizeChanger: true,
-          defaultPageSize,
-          showQuickJumper: true,
-          showTotal: (total) => `共 ${total} 条`,
-        }}
-        onChange={handleTableChange}
-        scroll={{ x: 'max-content' }}
-        bordered
-      />
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增用户
+          </Button>
+        </div>
+        <Table
+          columns={columns}
+          dataSource={tableData}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total: total,
+            showSizeChanger: true,
+            defaultPageSize,
+            showQuickJumper: true,
+            showTotal: (total) => `共 ${total} 条`,
+          }}
+          onChange={handleTableChange}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
 
       <Modal
         title={modalTitle}

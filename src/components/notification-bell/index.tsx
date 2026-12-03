@@ -31,7 +31,7 @@ export const NotificationBell: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingBottom: 8,
-          borderBottom: '1px solid #f0f0f0',
+          borderBottom: '1px solid var(--app-border)',
         }}
       >
         <span style={{ fontSize: 14, fontWeight: 600 }}>通知（{unreadCount} 条未读）</span>
@@ -55,12 +55,13 @@ export const NotificationBell: React.FC = () => {
             <li
               key={item.id}
               onClick={() => handleItemClick(item)}
+              className="hover:bg-[var(--app-bg-hover)] rounded-lg transition-colors"
               style={{
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 8,
                 padding: '10px 4px',
-                borderBottom: '1px solid #f0f0f0',
+                borderBottom: '1px solid var(--app-border)',
                 cursor: 'pointer',
               }}
             >
@@ -71,7 +72,7 @@ export const NotificationBell: React.FC = () => {
                   marginTop: 6,
                   borderRadius: '50%',
                   flexShrink: 0,
-                  background: item.read ? 'transparent' : '#1677ff',
+                  background: item.read ? 'transparent' : 'var(--app-primary)',
                 }}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -80,7 +81,7 @@ export const NotificationBell: React.FC = () => {
                   style={{
                     margin: '4px 0',
                     fontSize: 13,
-                    color: '#555',
+                    color: 'var(--app-text-secondary)',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
@@ -89,7 +90,7 @@ export const NotificationBell: React.FC = () => {
                 >
                   {item.content}
                 </p>
-                <p style={{ margin: 0, fontSize: 12, color: '#999' }}>
+                <p style={{ margin: 0, fontSize: 12, color: 'var(--app-text-muted)' }}>
                   {formatRelativeTime(item.createdAt)}
                 </p>
               </div>
@@ -103,7 +104,7 @@ export const NotificationBell: React.FC = () => {
   return (
     <Popover content={panel} placement="bottomRight" trigger="click">
       <Badge count={unreadCount} overflowCount={99} size="small">
-        <Button type="text" shape="circle" icon={<BellOutlined style={{ fontSize: 18 }} />} />
+        <Button type="text" className="h-8 w-8" icon={<BellOutlined />} />
       </Badge>
     </Popover>
   )

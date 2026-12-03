@@ -232,64 +232,72 @@ const DataDictionaryList: React.FC = () => {
   ]
 
   return (
-    <div className="system-data-dictionary-page">
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="dictType" label="字典类型">
-          <Input
-            placeholder="请输入字典类型"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="dictName" label="字典名称">
-          <Input
-            placeholder="请输入字典名称"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="status" label="状态">
-          <Select placeholder="请选择状态" style={{ width: 200 }} allowClear>
-            <Option value={1}>启用</Option>
-            <Option value={0}>禁用</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" onClick={handleSearch}>
-              搜索
-            </Button>
-            <Button onClick={handleReset}>重置</Button>
-          </Space>
-        </Form.Item>
-      </Form>
+    <div className="page-shell system-data-dictionary-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">数据字典</h1>
+          <p className="page-header__desc">维护业务字典类型与枚举值</p>
+        </div>
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="dictType" label="字典类型">
+            <Input
+              placeholder="请输入字典类型"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="dictName" label="字典名称">
+            <Input
+              placeholder="请输入字典名称"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="status" label="状态">
+            <Select placeholder="请选择状态" style={{ width: 200 }} allowClear>
+              <Option value={1}>启用</Option>
+              <Option value={0}>禁用</Option>
+            </Select>
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button type="primary" onClick={handleSearch}>
+                搜索
+              </Button>
+              <Button onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
 
-      <Space style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增字典
-        </Button>
-      </Space>
-
-      <Table
-        columns={columns}
-        dataSource={tableData}
-        rowKey="id"
-        loading={loading}
-        pagination={{
-          current: pagination.current,
-          pageSize: pagination.pageSize,
-          total,
-          showSizeChanger: true,
-          defaultPageSize,
-          showQuickJumper: true,
-          showTotal: (t) => `共 ${t} 条`,
-        }}
-        onChange={handleTableChange}
-        scroll={{ x: 'max-content' }}
-        bordered
-      />
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增字典
+          </Button>
+        </div>
+        <Table
+          columns={columns}
+          dataSource={tableData}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total,
+            showSizeChanger: true,
+            defaultPageSize,
+            showQuickJumper: true,
+            showTotal: (t) => `共 ${t} 条`,
+          }}
+          onChange={handleTableChange}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
 
       <Modal
         title={modalTitle}

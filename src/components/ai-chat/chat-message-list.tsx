@@ -34,10 +34,14 @@ const ChatMessageList = ({ messages, roleAlias, renderContent }: ChatMessageList
       {messages.map((item) => (
         <div
           key={item.id}
-          className="conversation-item group mb-2 flex flex-col rounded-lg bg-slate-100 px-4 py-3 transition-shadow duration-200 hover:shadow-md dark:bg-slate-800"
+          className={`conversation-item group mb-2 flex flex-col rounded-lg border px-4 py-3 ${
+            item.role === 'user'
+              ? 'border-[var(--app-primary-border)] bg-[var(--app-primary-soft)]'
+              : 'border-[var(--app-border-subtle)] bg-[var(--app-bg-subtle)]'
+          }`}
         >
           <div className="mb-2 flex items-center justify-between">
-            <div className="font-bold text-slate-700 dark:text-slate-200">
+            <div className="font-bold text-[var(--app-text-primary)]">
               {getRoleAlias(item.role, roleAlias)}：
             </div>
             <div className="invisible transition-opacity duration-200 group-hover:visible">
@@ -47,7 +51,7 @@ const ChatMessageList = ({ messages, roleAlias, renderContent }: ChatMessageList
           <div className="flex-1">
             {item.role === 'assistant' && item.pending && !item.content ? <ChatThinking /> : null}
             <div
-              className="prose-wrapper flex flex-col text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+              className="prose-wrapper flex flex-col text-sm leading-relaxed text-[var(--app-text-secondary)]"
               dangerouslySetInnerHTML={{ __html: renderContent(item.content || '') }}
             />
           </div>

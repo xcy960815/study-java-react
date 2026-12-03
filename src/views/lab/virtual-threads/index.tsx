@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Alert, Button, Card, InputNumber, Progress, Space, Table, Tooltip, Typography } from 'antd'
+import { Alert, Button, InputNumber, Progress, Space, Table, Tooltip, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlayCircleOutlined, ReloadOutlined } from '@ant-design/icons'
 import {
@@ -10,7 +10,7 @@ import {
 import { useLoginStore } from '@/store'
 import { hasPermission } from '@/utils/permission'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 
 /** 预设负载：并发规模 × 单任务阻塞时长 */
 const PRESETS: Array<{ label: string; taskCount: number; sleepMillis: number }> = [
@@ -65,7 +65,7 @@ const columns: ColumnsType<EngineRow> = [
         <Progress
           percent={record.throughputPercent}
           showInfo={false}
-          strokeColor={record.threadType === 'VIRTUAL' ? '#52c41a' : '#1677ff'}
+          strokeColor={record.threadType === 'VIRTUAL' ? '#52c41a' : 'var(--app-primary)'}
           className="w-48"
         />
         <span className="w-24 text-right font-medium">
@@ -109,18 +109,34 @@ const VirtualThreadsLabPage: React.FC = () => {
   }, [running, sleepMillis, taskCount])
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <Title level={5} className="mb-2">
-          虚拟线程吞吐基准（Java 21 LTS）
-        </Title>
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">虚拟线程吞吐基准（Java 21 LTS）</h1>
+          <p className="page-header__desc">对比平台线程池与虚拟线程在阻塞 IO 下的吞吐差异</p>
+        </div>
+        <Tooltip title={canRun ? '' : '缺少 monitor:vthread:query 权限'}>
+          <Button
+            type="primary"
+            icon={running ? <ReloadOutlined spin /> : <PlayCircleOutlined />}
+            loading={running}
+            disabled={!canRun}
+            onClick={() => {
+              void runBenchmark()
+            }}
+          >
+            {running ? '基准运行中…' : '运行基准'}
+          </Button>
+        </Tooltip>
+      </header>
+
+      <div className="surface-card">
         <Alert
           type="info"
           showIcon
-          className="mt-2"
-          message="同一个阻塞型负载（HTTP 类慢 IO），分别用 8 / 64 个平台线程池和「每任务一线程」的虚拟线程跑完，对比吞吐。虚拟线程在阻塞时释放载体线程，因此吞吐可随任务数线性扩展。"
+          title="同一个阻塞型负载（HTTP 类慢 IO），分别用 8 / 64 个平台线程池和「每任务一线程」的虚拟线程跑完，对比吞吐。虚拟线程在阻塞时释放载体线程，因此吞吐可随任务数线性扩展。"
         />
-        <Space wrap className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
             <Button
               key={preset.label}
@@ -132,22 +148,9 @@ const VirtualThreadsLabPage: React.FC = () => {
               {preset.label}
             </Button>
           ))}
-          <Tooltip title={canRun ? '' : '缺少 monitor:vthread:query 权限'}>
-            <Button
-              type="primary"
-              icon={running ? <ReloadOutlined spin /> : <PlayCircleOutlined />}
-              loading={running}
-              disabled={!canRun}
-              onClick={() => {
-                void runBenchmark()
-              }}
-            >
-              {running ? '基准运行中…' : '运行基准'}
-            </Button>
-          </Tooltip>
-        </Space>
-        <Space wrap className="mt-4">
-          <span className="text-sm">任务总数</span>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className="text-sm text-[var(--app-text-secondary)]">任务总数</span>
           <InputNumber
             min={50}
             max={3000}
@@ -155,7 +158,7 @@ const VirtualThreadsLabPage: React.FC = () => {
             value={taskCount}
             onChange={(value) => setTaskCount(value ?? 2000)}
           />
-          <span className="text-sm">单任务阻塞 (ms)</span>
+          <span className="text-sm text-[var(--app-text-secondary)]">单任务阻塞 (ms)</span>
           <InputNumber
             min={5}
             max={50}
@@ -163,12 +166,12 @@ const VirtualThreadsLabPage: React.FC = () => {
             value={sleepMillis}
             onChange={(value) => setSleepMillis(value ?? 20)}
           />
-        </Space>
-      </Card>
+        </div>
+      </div>
 
       {result && (
-        <Card>
-          <Space wrap className="mb-3">
+        <div className="table-card">
+          <Space wrap>
             <Text type="secondary">Java {result.javaVersion}</Text>
             <Text type="secondary">
               任务 {result.taskCount.toLocaleString()} × {result.sleepMillis}ms 阻塞
@@ -184,7 +187,7 @@ const VirtualThreadsLabPage: React.FC = () => {
             columns={columns}
             dataSource={buildEngineRows(result.engines)}
           />
-        </Card>
+        </div>
       )}
     </div>
   )

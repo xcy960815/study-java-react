@@ -4,22 +4,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* 当前主色（由主题 Store 写入，头像描边/hover 反馈等原生样式引用） */
   --sjr-primary: #1677ff;
-  /* 页面表层颜色：暗色模式下与 antd darkAlgorithm 的色值保持一致 */
-  --antd-bg-surface: #ffffff;
-  --antd-border: rgba(5, 5, 5, 0.15);
-  --antd-text: rgba(0, 0, 0, 0.88);
-  --antd-text-secondary: rgba(0, 0, 0, 0.45);
-  --antd-hover: rgba(0, 0, 0, 0.04);
+  --app-primary: var(--sjr-primary);
+  --app-primary-soft: color-mix(in srgb, var(--app-primary) 10%, transparent);
+  --app-primary-border: color-mix(in srgb, var(--app-primary) 28%, transparent);
+  --app-bg-canvas: #f8fafc;
+  --app-bg-surface: #ffffff;
+  --app-bg-subtle: #f1f5f9;
+  --app-bg-hover: rgba(15, 23, 42, 0.04);
+  --app-border: #e2e8f0;
+  --app-border-subtle: rgba(15, 23, 42, 0.07);
+  --app-text-primary: #0f172a;
+  --app-text-secondary: #475569;
+  --app-text-muted: #94a3b8;
+  --app-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --app-radius-lg: 12px;
+  --app-radius-md: 8px;
+  --app-radius-sm: 6px;
+  --app-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
+  --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --antd-bg-surface: var(--app-bg-surface);
+  --antd-border: var(--app-border);
+  --antd-text: var(--app-text-primary);
+  --antd-text-secondary: var(--app-text-secondary);
+  --antd-hover: var(--app-bg-hover);
 }
 
 html.dark {
-  --antd-bg-surface: #141414;
-  --antd-border: rgba(253, 253, 253, 0.15);
-  --antd-text: rgba(255, 255, 255, 0.85);
-  --antd-text-secondary: rgba(255, 255, 255, 0.45);
-  --antd-hover: rgba(255, 255, 255, 0.08);
+  --app-bg-canvas: #0b0d12;
+  --app-bg-surface: #11141b;
+  --app-bg-subtle: #181c26;
+  --app-bg-hover: rgba(255, 255, 255, 0.06);
+  --app-border: rgba(255, 255, 255, 0.09);
+  --app-border-subtle: rgba(255, 255, 255, 0.06);
+  --app-text-primary: #f1f5f9;
+  --app-text-secondary: #94a3b8;
+  --app-text-muted: #64748b;
+  --app-shadow-card: none;
 }
 
 html,
@@ -29,11 +51,119 @@ body,
   height: 100vh;
   margin: 0;
   padding: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--app-font-sans);
+  background: var(--app-bg-canvas);
+  color: var(--app-text-primary);
 }
 
-/* ========== 右上角用户区（样式参考 study-java-vue 头部） ========== */
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--app-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.page-header__desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--app-text-secondary);
+}
+
+.surface-card {
+  background: var(--app-bg-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  padding: 20px;
+  box-shadow: var(--app-shadow-card);
+}
+
+.filter-bar {
+  background: var(--app-bg-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--app-shadow-card);
+}
+
+.table-card {
+  background: var(--app-bg-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--app-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sjr-sider-menu.ant-menu {
+  background: transparent !important;
+}
+
+.sjr-sider-menu .ant-menu-item,
+.sjr-sider-menu .ant-menu-submenu-title {
+  width: calc(100% - 8px) !important;
+  margin-inline: 4px !important;
+  border-radius: 8px !important;
+}
+
+.sjr-sider-menu .ant-menu-item-selected {
+  background: var(--app-primary-soft) !important;
+  color: var(--app-primary) !important;
+}
+
+.sjr-sider-menu .ant-menu-item-selected .anticon,
+.sjr-sider-menu .ant-menu-item-selected .ant-menu-title-content {
+  color: var(--app-primary) !important;
+}
+
+.sjr-sider-menu .ant-menu-item:not(.ant-menu-item-selected):hover,
+.sjr-sider-menu .ant-menu-submenu-title:hover {
+  background: var(--app-bg-hover) !important;
+}
+
+.sjr-sider-menu .ant-menu-sub {
+  background: transparent !important;
+}
+
+.table-card .ant-table {
+  background: transparent;
+}
+
+.table-card .ant-table-thead > tr > th {
+  background: var(--app-bg-subtle) !important;
+  color: var(--app-text-secondary);
+  font-weight: 600;
+  border-bottom-color: var(--app-border) !important;
+}
+
+.table-card .ant-table-tbody > tr > td {
+  border-bottom-color: var(--app-border-subtle) !important;
+}
+
+.table-card .ant-table-tbody > tr:hover > td {
+  background: var(--app-bg-hover) !important;
+}
 
 .user-trigger {
   display: flex;
@@ -58,7 +188,6 @@ body,
   line-height: 1;
 }
 
-/* 方块头像：默认灰边，hover 变主色描边（与 Vue 头像一致） */
 .user-avatar {
   border: 2px solid var(--antd-border) !important;
   transition: border-color 0.3s ease;
@@ -67,8 +196,6 @@ body,
 .user-trigger:hover .user-avatar {
   border-color: var(--sjr-primary) !important;
 }
-
-/* ========== 新版本脉冲圆点（参考 guibiao app-name 版本点） ========== */
 
 .update-dot-trigger {
   display: inline-flex;
@@ -116,14 +243,11 @@ body,
   }
 }
 
-/* 弱动效环境下不播放脉冲动画 */
 @media (prefers-reduced-motion: reduce) {
   .update-dot {
     animation: none;
   }
 }
-
-/* ========== 个性化设置抽屉（迁移自 guibiao personalization-drawer） ========== */
 
 .theme-drawer {
   display: flex;
@@ -159,8 +283,6 @@ body,
   font-size: 12px;
 }
 
-/* ---------- 外观主题：迷你界面预览卡 ---------- */
-
 .theme-drawer__theme-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -173,8 +295,8 @@ body,
   gap: 7px;
   align-items: flex-start;
   padding: 8px;
-  border: 1px solid var(--antd-border);
-  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
   background: transparent;
   color: var(--antd-text);
   font-size: 13px;
@@ -206,7 +328,7 @@ body,
   height: 56px;
   overflow: hidden;
   border: 1px solid #dcdfe6;
-  border-radius: 5px;
+  border-radius: 8px;
   background: #f4f6f8;
 }
 
@@ -272,8 +394,6 @@ body,
   font-size: 11px;
 }
 
-/* ---------- 主题色彩：暗亮双值渐变色卡 ---------- */
-
 .theme-drawer__color-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -290,8 +410,8 @@ body,
   min-width: 0;
   min-height: 64px;
   padding: 8px 5px;
-  border: 1px solid var(--antd-border);
-  border-radius: 7px;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
   background: transparent;
   color: var(--antd-text);
   font-size: 12px;
@@ -351,15 +471,13 @@ body,
   font-size: 10px;
 }
 
-/* ---------- 自定义主色行 ---------- */
-
 .theme-drawer__custom-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  border: 1px dashed var(--antd-border);
-  border-radius: 7px;
+  border: 1px dashed var(--app-border);
+  border-radius: 8px;
 }
 
 .theme-drawer__custom-label {

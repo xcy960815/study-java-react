@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Avatar, Button, Descriptions, Form, Input, message, Tabs, Upload } from 'antd'
 import type { UploadProps } from 'antd'
+import { UploadOutlined } from '@ant-design/icons'
 import { updateUser, updateUserAvatar } from '@/apis/system/user'
 import { useLoginStore } from '@/store'
 import { hasPermission } from '@/utils/permission'
@@ -32,7 +33,6 @@ const UserInfoPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** 校验头像文件（jpg/png 且不超过 2MB），返回 false 阻止上传 */
   const beforeAvatarUpload: UploadProps['beforeUpload'] = (file) => {
     if (!AVATAR_TYPES.includes(file.type)) {
       message.error('头像仅支持 jpg / png 格式')
@@ -45,7 +45,6 @@ const UserInfoPage: React.FC = () => {
     return true
   }
 
-  /** 上传头像并刷新顶栏用户信息 */
   const handleUploadAvatar: UploadProps['customRequest'] = async (options) => {
     if (!user?.id) {
       message.error('无法获取当前登录用户，请重新登录后重试')
@@ -84,95 +83,92 @@ const UserInfoPage: React.FC = () => {
   const canEditProfile = hasPermission(user?.permissions, 'system:user:edit')
 
   return (
-    <div
-      style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24, alignItems: 'start' }}
-    >
-      {/* 左侧资料卡 */}
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: 8,
-          boxShadow: '0 2px 12px 0 rgba(0,0,0,0.03)',
-          padding: 24,
-          textAlign: 'center',
-        }}
-      >
-        <Upload
-          showUploadList={false}
-          accept="image/jpeg,image/png"
-          beforeUpload={beforeAvatarUpload}
-          customRequest={handleUploadAvatar}
-        >
-          <Avatar shape="square" size={120} src={user?.avatar} style={{ cursor: 'pointer' }}>
-            {user?.nickName?.charAt(0)}
-          </Avatar>
-        </Upload>
-        <h3 style={{ margin: '16px 0 4px', fontSize: 20, fontWeight: 600 }}>{user?.nickName}</h3>
-        <p style={{ margin: '0 0 20px', fontSize: 13, color: '#888' }}>
-          {user?.introduceSign || '这个人很懒，什么都没有留下'}
-        </p>
-        <Descriptions column={1} bordered size="small" labelStyle={{ width: 90 }}>
-          <Descriptions.Item label="登录账号">{user?.loginName}</Descriptions.Item>
-          <Descriptions.Item label="注册时间">{user?.createTime || '-'}</Descriptions.Item>
-          <Descriptions.Item label="收货地址">{user?.address || '暂无'}</Descriptions.Item>
-        </Descriptions>
+    <div className="page-shell">
+      <div className="page-header">
+        <div>
+          <h1 className="page-header__title">个人中心</h1>
+          <p className="page-header__desc">管理个人资料、头像与账号安全</p>
+        </div>
       </div>
 
-      {/* 右侧编辑区 */}
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: 8,
-          boxShadow: '0 2px 12px 0 rgba(0,0,0,0.03)',
-          padding: 24,
-        }}
-      >
-        <Tabs
-          items={[
-            {
-              key: 'profile',
-              label: '基本资料',
-              children: (
-                <Form form={profileForm} layout="vertical" style={{ maxWidth: 480 }}>
-                  <Form.Item
-                    name="nickName"
-                    label="昵称"
-                    rules={[{ required: true, message: '请输入昵称' }]}
-                  >
-                    <Input placeholder="请输入昵称" />
-                  </Form.Item>
-                  <Form.Item name="introduceSign" label="个性签名">
-                    <Input.TextArea
-                      rows={2}
-                      maxLength={100}
-                      showCount
-                      placeholder="请输入个性签名"
-                    />
-                  </Form.Item>
-                  <Form.Item name="address" label="收货地址">
-                    <Input placeholder="请输入收货地址" />
-                  </Form.Item>
-                  <Form.Item>
-                    {canEditProfile && (
-                      <Button
-                        type="primary"
-                        loading={profileSubmitting}
-                        onClick={() => void handleSaveProfile()}
-                      >
-                        保存修改
-                      </Button>
-                    )}
-                  </Form.Item>
-                </Form>
-              ),
-            },
-            {
-              key: 'password',
-              label: '修改密码',
-              children: <ChangePasswordForm />,
-            },
-          ]}
-        />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[320px_1fr]">
+        <div className="surface-card text-center">
+          <Upload
+            showUploadList={false}
+            accept="image/jpeg,image/png"
+            beforeUpload={beforeAvatarUpload}
+            customRequest={handleUploadAvatar}
+          >
+            <div className="group relative mx-auto inline-block cursor-pointer">
+              <Avatar shape="square" size={120} src={user?.avatar} style={{ borderRadius: 16 }}>
+                {user?.nickName?.charAt(0)}
+              </Avatar>
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+                <UploadOutlined className="text-2xl text-white" />
+              </div>
+            </div>
+          </Upload>
+          <h3 className="mb-1 mt-4 text-xl font-semibold text-[var(--app-text-primary)]">
+            {user?.nickName}
+          </h3>
+          <p className="mb-5 text-sm text-[var(--app-text-secondary)]">
+            {user?.introduceSign || '这个人很懒，什么都没有留下'}
+          </p>
+          <Descriptions column={1} bordered size="small" styles={{ label: { width: 90 } }}>
+            <Descriptions.Item label="登录账号">{user?.loginName}</Descriptions.Item>
+            <Descriptions.Item label="注册时间">{user?.createTime || '-'}</Descriptions.Item>
+            <Descriptions.Item label="收货地址">{user?.address || '暂无'}</Descriptions.Item>
+          </Descriptions>
+        </div>
+
+        <div className="surface-card">
+          <Tabs
+            items={[
+              {
+                key: 'profile',
+                label: '基本资料',
+                children: (
+                  <Form form={profileForm} layout="vertical" className="max-w-[480px]">
+                    <Form.Item
+                      name="nickName"
+                      label="昵称"
+                      rules={[{ required: true, message: '请输入昵称' }]}
+                    >
+                      <Input placeholder="请输入昵称" />
+                    </Form.Item>
+                    <Form.Item name="introduceSign" label="个性签名">
+                      <Input.TextArea
+                        rows={2}
+                        maxLength={100}
+                        showCount
+                        placeholder="请输入个性签名"
+                      />
+                    </Form.Item>
+                    <Form.Item name="address" label="收货地址">
+                      <Input placeholder="请输入收货地址" />
+                    </Form.Item>
+                    <Form.Item>
+                      {canEditProfile && (
+                        <Button
+                          type="primary"
+                          loading={profileSubmitting}
+                          onClick={() => void handleSaveProfile()}
+                        >
+                          保存修改
+                        </Button>
+                      )}
+                    </Form.Item>
+                  </Form>
+                ),
+              },
+              {
+                key: 'password',
+                label: '修改密码',
+                children: <ChangePasswordForm />,
+              },
+            ]}
+          />
+        </div>
       </div>
     </div>
   )

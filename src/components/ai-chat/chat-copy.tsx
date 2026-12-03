@@ -13,7 +13,8 @@ const BUTTON_STATUS_TIPS: Record<ChatCopyStatus, string> = {
   error: '复制失败！',
 }
 
-const ICON_FILL = '#999'
+const COPY_BUTTON_CLASS =
+  'flex cursor-pointer items-center border-0 bg-transparent p-0 text-[var(--app-text-muted)] hover:text-[var(--app-text-primary)]'
 
 /**
  * 消息全文复制按钮：复制 → 加载 → 成功/失败 → 复位 的状态轮换。
@@ -51,41 +52,35 @@ const ChatCopy = ({ content }: { content: string }) => {
 
   if (status === 'loading') {
     return (
-      <div className="flex items-center cursor-pointer" onClick={handleCopy}>
-        <Loading theme="outline" size={14} fill={ICON_FILL} spin />
-      </div>
+      <button type="button" className={COPY_BUTTON_CLASS} onClick={handleCopy}>
+        <Loading theme="outline" size={14} fill="currentColor" spin />
+      </button>
     )
   }
 
   if (status === 'success') {
     return (
-      <div className="flex items-center cursor-pointer" onClick={handleCopy}>
-        <CheckOne theme="filled" size={14} fill="#52c41a" />
-        <span className="ml-0.5 text-xs leading-none text-gray-500">
-          {BUTTON_STATUS_TIPS[status]}
-        </span>
-      </div>
+      <button type="button" className={COPY_BUTTON_CLASS} onClick={handleCopy}>
+        <CheckOne theme="filled" size={14} fill="currentColor" />
+        <span className="ml-0.5 text-xs leading-none">{BUTTON_STATUS_TIPS[status]}</span>
+      </button>
     )
   }
 
   if (status === 'error') {
     return (
-      <div className="flex items-center cursor-pointer" onClick={handleCopy}>
-        <CloseOne theme="filled" size={14} fill="#ef4444" />
-        <span className="ml-0.5 text-xs leading-none text-gray-500">
-          {BUTTON_STATUS_TIPS[status]}
-        </span>
-      </div>
+      <button type="button" className={COPY_BUTTON_CLASS} onClick={handleCopy}>
+        <CloseOne theme="filled" size={14} fill="currentColor" />
+        <span className="ml-0.5 text-xs leading-none">{BUTTON_STATUS_TIPS[status]}</span>
+      </button>
     )
   }
 
   return (
-    <div className="flex items-center cursor-pointer" onClick={handleCopy}>
-      <Copy theme="outline" size={14} fill={ICON_FILL} />
-      <span className="ml-0.5 text-xs leading-none text-gray-500">
-        {BUTTON_STATUS_TIPS[status]}
-      </span>
-    </div>
+    <button type="button" className={COPY_BUTTON_CLASS} onClick={handleCopy}>
+      <Copy theme="outline" size={14} fill="currentColor" />
+      <span className="ml-0.5 text-xs leading-none">{BUTTON_STATUS_TIPS[status]}</span>
+    </button>
   )
 }
 

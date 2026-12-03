@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Button, Result } from 'antd'
+import { Button, Result, Spin } from 'antd'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getToken } from '@/utils/token'
 
@@ -67,7 +67,12 @@ export const HomeRedirect = () => {
 }
 
 export const RouteLoading = () => (
-  <div role="status" className="flex h-screen items-center justify-center">
+  <div
+    role="status"
+    className="flex h-screen items-center justify-center gap-2"
+    style={{ background: 'var(--app-bg-canvas)', color: 'var(--app-text-secondary)' }}
+  >
+    <Spin size="small" />
     正在加载页面...
   </div>
 )
@@ -78,7 +83,10 @@ export const RouteLoadError = () => {
   const location = useLocation()
   return (
     <RequireAuth>
-      <div className="flex h-screen items-center justify-center">
+      <div
+        className="flex h-screen items-center justify-center"
+        style={{ background: 'var(--app-bg-canvas)' }}
+      >
         <Result
           status="error"
           title="页面加载失败"

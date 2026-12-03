@@ -144,21 +144,31 @@ const GoodsCategoryPage = () => {
   ])
 
   return (
-    <div style={{ padding: 16 }}>
-      {canAdd && (
-        <Button type="primary" onClick={() => openCreate()} style={{ marginBottom: 16 }}>
-          新增分类
-        </Button>
-      )}
-      <Table
-        key={tree.map((item) => item.categoryId).join(',')}
-        rowKey="categoryId"
-        columns={columns}
-        dataSource={tree}
-        loading={loading}
-        pagination={false}
-        defaultExpandAllRows
-      />
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">商品分类</h1>
+          <p className="page-header__desc">维护商品分类树结构</p>
+        </div>
+      </header>
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {canAdd && (
+            <Button type="primary" onClick={() => openCreate()}>
+              新增分类
+            </Button>
+          )}
+        </div>
+        <Table
+          key={tree.map((item) => item.categoryId).join(',')}
+          rowKey="categoryId"
+          columns={columns}
+          dataSource={tree}
+          loading={loading}
+          pagination={false}
+          defaultExpandAllRows
+        />
+      </div>
       <Modal
         title={editing ? '编辑分类' : '新增分类'}
         open={open}
@@ -166,7 +176,7 @@ const GoodsCategoryPage = () => {
         onCancel={() => setOpen(false)}
         destroyOnHidden
       >
-        <Form form={form} labelCol={{ span: 6 }} wrapperCol={{ span: 16 }}>
+        <Form form={form} layout="vertical">
           <Form.Item
             name="categoryName"
             label="分类名称"

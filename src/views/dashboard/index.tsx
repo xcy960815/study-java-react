@@ -29,36 +29,37 @@ const StatCard: React.FC<{
   color: string
   icon: React.ReactNode
 }> = ({ label, value, color, icon }) => (
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      background: '#fff',
-      borderRadius: 8,
-      boxShadow: '0 2px 12px 0 rgba(0, 0, 0, 0.03)',
-      padding: 24,
-    }}
-  >
+  <div className="surface-card" style={{ display: 'flex', alignItems: 'center' }}>
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 56,
-        height: 56,
-        borderRadius: '50%',
+        width: 44,
+        height: 44,
+        borderRadius: 12,
         marginRight: 16,
-        background: `${color}1a`,
+        background: color.startsWith('#') ? `${color}1a` : 'var(--app-primary-soft)',
         color,
-        fontSize: 24,
+        fontSize: 22,
         flexShrink: 0,
       }}
     >
       {icon}
     </div>
     <div>
-      <p style={{ margin: 0, fontSize: 14, color: '#888' }}>{label}</p>
-      <p style={{ margin: '4px 0 0', fontSize: 28, fontWeight: 700 }}>{value}</p>
+      <p style={{ margin: 0, fontSize: 14, color: 'var(--app-text-secondary)' }}>{label}</p>
+      <p
+        className="tabular-nums"
+        style={{
+          margin: '4px 0 0',
+          fontSize: 28,
+          fontWeight: 700,
+          color: 'var(--app-text-primary)',
+        }}
+      >
+        {value}
+      </p>
     </div>
   </div>
 )
@@ -69,14 +70,7 @@ const ChartCard: React.FC<{
   children: React.ReactNode
   extra?: React.ReactNode
 }> = ({ title, children, extra }) => (
-  <div
-    style={{
-      background: '#fff',
-      borderRadius: 8,
-      boxShadow: '0 2px 12px 0 rgba(0, 0, 0, 0.03)',
-      padding: 20,
-    }}
-  >
+  <div className="surface-card">
     <div
       style={{
         display: 'flex',
@@ -85,7 +79,9 @@ const ChartCard: React.FC<{
         marginBottom: 12,
       }}
     >
-      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h3>
+      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--app-text-primary)' }}>
+        {title}
+      </h3>
       {extra}
     </div>
     {children}
@@ -124,10 +120,17 @@ const DonutChart: React.FC<{ data: NamedValue[] }> = ({ data }) => {
   return (
     <svg viewBox="0 0 200 200" style={{ width: '100%', height: '100%' }}>
       {segments}
-      <text x="100" y="96" textAnchor="middle" fontSize={12} fill="#888">
+      <text x="100" y="96" textAnchor="middle" fontSize={12} fill="var(--app-text-muted)">
         订单总数
       </text>
-      <text x="100" y="118" textAnchor="middle" fontSize={22} fontWeight="bold" fill="#333">
+      <text
+        x="100"
+        y="118"
+        textAnchor="middle"
+        fontSize={22}
+        fontWeight="bold"
+        fill="var(--app-text-primary)"
+      >
         {total}
       </text>
     </svg>
@@ -167,7 +170,7 @@ const StockBarList: React.FC<{ data: NamedValue[] }> = ({ data }) => {
             style={{
               width: 110,
               fontSize: 13,
-              color: '#555',
+              color: 'var(--app-text-secondary)',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -182,7 +185,7 @@ const StockBarList: React.FC<{ data: NamedValue[] }> = ({ data }) => {
             style={{
               flex: 1,
               height: 18,
-              background: '#f5f5f5',
+              background: 'var(--app-bg-subtle)',
               borderRadius: 9,
               overflow: 'hidden',
             }}
@@ -191,13 +194,18 @@ const StockBarList: React.FC<{ data: NamedValue[] }> = ({ data }) => {
               style={{
                 width: `${(item.value / max) * 100}%`,
                 height: '100%',
-                background: 'linear-gradient(90deg, #69b1ff, #1677ff)',
+                background: 'var(--app-primary)',
                 borderRadius: 9,
                 transition: 'width 0.3s',
               }}
             />
           </div>
-          <span style={{ width: 56, fontSize: 13, color: '#555' }}>{item.value}</span>
+          <span
+            className="tabular-nums"
+            style={{ width: 56, fontSize: 13, color: 'var(--app-text-secondary)' }}
+          >
+            {item.value}
+          </span>
         </div>
       ))}
     </div>
@@ -299,16 +307,15 @@ const DashboardPage: React.FC = () => {
   const greeting = getGreeting(new Date().getHours())
 
   return (
-    <div style={{ padding: 24 }}>
-      {/* 问候区 */}
-      <div style={{ marginBottom: 24 }}>
-        <h2 style={{ margin: 0, fontSize: 22 }}>
-          {greeting}，{user?.nickName}
-        </h2>
-        <p style={{ margin: '4px 0 0', color: '#888', fontSize: 13 }}>
-          欢迎回到工作台，这是今天的概览
-        </p>
-      </div>
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h2 className="page-header__title">
+            {greeting}，{user?.nickName}
+          </h2>
+          <p className="page-header__desc">欢迎回到工作台，这是今天的概览</p>
+        </div>
+      </header>
 
       <Spin spinning={statsLoading}>
         {/* 统计卡片 */}
@@ -323,7 +330,7 @@ const DashboardPage: React.FC = () => {
           <StatCard
             label="昨日订单总数"
             value={dailyReport.totalOrders}
-            color="#1677ff"
+            color="var(--app-primary)"
             icon={<ShoppingCartOutlined />}
           />
           <StatCard
@@ -392,7 +399,6 @@ const DashboardPage: React.FC = () => {
             <Table
               rowKey="orderId"
               size="small"
-              bordered
               columns={recentOrderColumns}
               dataSource={recentOrders}
               pagination={false}

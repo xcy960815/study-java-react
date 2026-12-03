@@ -55,20 +55,28 @@ const DeepSeekModelsPage = () => {
   ]
 
   return (
-    <div>
-      <Space className="mb-4">
-        <Button type="primary" onClick={() => void handleBalance()}>
-          获取余额
-        </Button>
-        <Button onClick={() => void loadModels()}>刷新</Button>
-      </Space>
-      <Table
-        rowKey="id"
-        loading={loading}
-        columns={columns}
-        dataSource={models}
-        pagination={false}
-      />
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">DeepSeek 模型</h1>
+          <p className="page-header__desc">查看可用模型与账户余额，并进入对话</p>
+        </div>
+        <Space>
+          <Button type="primary" onClick={() => void handleBalance()}>
+            获取余额
+          </Button>
+          <Button onClick={() => void loadModels()}>刷新</Button>
+        </Space>
+      </header>
+      <div className="table-card">
+        <Table
+          rowKey="id"
+          loading={loading}
+          columns={columns}
+          dataSource={models}
+          pagination={false}
+        />
+      </div>
     </div>
   )
 }

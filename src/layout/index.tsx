@@ -1,17 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
-import {
-  Avatar,
-  Button,
-  ConfigProvider,
-  Dropdown,
-  Layout,
-  Menu,
-  Space,
-  Spin,
-  Tag,
-  Tooltip,
-  theme as antdTheme,
-} from 'antd'
+import { Avatar, Breadcrumb, Button, Dropdown, Layout, Menu, Spin, Tag, Tooltip } from 'antd'
 import {
   BgColorsOutlined,
   DownOutlined,
@@ -23,9 +11,10 @@ import {
   MoonOutlined,
   SettingOutlined,
   ShrinkOutlined,
+  SunOutlined,
   UserOutlined,
 } from '@ant-design/icons'
-import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom'
 import { useLoginStore, useSystemStore, useThemeStore } from '@/store'
 import { staticLayoutRoutes } from '@/router/static-routes'
 import type { ItemType } from 'antd/es/menu/interface'
@@ -40,17 +29,23 @@ import { buildMenuItems } from './menu-items'
 
 const { Header, Sider, Content } = Layout
 
-/** 计算当前是否应使用暗色主题 */
+const envTitle = import.meta.env.VITE_APP_TITLE
+const appTitle = typeof envTitle === 'string' && envTitle ? envTitle : 'Study Java React'
+const appInitials = appTitle
+  .split(/[\s_-]+/)
+  .map((part) => part.charAt(0).toUpperCase())
+  .join('')
+  .slice(0, 3)
+
 const MainLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
+  const matches = useMatches()
   const { logout, user, loadCurrentUser } = useLoginStore()
-  const primaryColors = useThemeStore((state) => state.primaryColors)
   const setMode = useThemeStore((state) => state.setMode)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const isDark = useResolvedIsDark()
-  const resolvedPrimaryColor = isDark ? primaryColors.dark : primaryColors.light
   const { fullscreen, toggleFullscreen } = useFullscreen()
 
   const backendRoutes = useSystemStore((state) => state.routes)
@@ -119,87 +114,116 @@ const MainLayout: React.FC = () => {
     [backendRoutes, user?.permissions]
   )
 
-  /** 系统深色偏好的监听由 useResolvedIsDark 内部处理（跟随系统模式） */
-
-  /** 同步 html 根元素暗色类，供 Tailwind dark: 变体与全局 CSS 使用 */
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark)
-  }, [isDark])
-
-  /** 双值主色取当前模式侧后写入 CSS 变量，供头像描边、hover 反馈等原生样式引用 */
-  useEffect(() => {
-    document.documentElement.style.setProperty('--sjr-primary', resolvedPrimaryColor)
-  }, [resolvedPrimaryColor])
+  const breadcrumbItems: { title: string }[] = []
+  for (const match of matches) {
+    const handle = match.handle
+    if (typeof handle !== 'object' || handle === null) continue
+    if (!('title' in handle) || typeof handle.title !== 'string' || !handle.title) continue
+    if (breadcrumbItems.at(-1)?.title === handle.title) continue
+    breadcrumbItems.push({ title: handle.title })
+  }
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        token: { colorPrimary: resolvedPrimaryColor },
-      }}
-    >
+    <>
       <Layout className="h-screen w-screen overflow-hidden">
-        <Sider trigger={null} collapsible collapsed={collapsed} theme="dark">
-          <div className="h-16 flex items-center justify-center text-white font-bold text-lg">
-            {collapsed ? 'SJR' : import.meta.env.VITE_APP_TITLE || 'Study Java React'}
+        <Sider
+          trigger={null}
+          collapsible
+          collapsed={collapsed}
+          width={240}
+          collapsedWidth={64}
+          theme={isDark ? 'dark' : 'light'}
+          style={{
+            background: 'var(--app-bg-surface)',
+            borderRight: '1px solid var(--app-border)',
+          }}
+        >
+          <div
+            className={`flex h-14 items-center border-b border-[var(--app-border-subtle)] ${
+              collapsed ? 'justify-center' : 'gap-2.5 px-4'
+            }`}
+          >
+            <span
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-semibold text-white"
+              style={{ background: 'var(--app-primary)' }}
+            >
+              {appInitials}
+            </span>
+            {!collapsed && (
+              <span
+                className="truncate text-[15px] font-semibold"
+                style={{ color: 'var(--app-text-primary)' }}
+              >
+                {appTitle}
+              </span>
+            )}
           </div>
           <Menu
-            theme="dark"
+            theme={isDark ? 'dark' : 'light'}
             mode="inline"
             selectedKeys={[location.pathname]}
             defaultOpenKeys={['/' + location.pathname.split('/')[1]]}
             onClick={handleMenuClick}
             items={menuItems}
+            className="sjr-sider-menu"
+            style={{ background: 'transparent', borderInlineEnd: 0, padding: '8px 4px' }}
           />
         </Sider>
         <Layout>
           <Header
-            className="flex justify-between items-center pr-4"
+            className="flex items-center justify-between"
             style={{
-              padding: 0,
-              background: 'var(--antd-bg-surface)',
-              borderBottom: '1px solid var(--antd-border)',
+              height: 56,
+              lineHeight: 'normal',
+              padding: '0 20px',
+              background: 'var(--app-bg-surface)',
+              borderBottom: '1px solid var(--app-border)',
             }}
           >
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              className="w-16 h-16 text-lg"
-            />
-            <Space size={12} align="center">
-              {/* 新版本脉冲点（参考 guibiao），有更新才渲染 */}
+            <div className="flex min-w-0 items-center gap-3">
+              <Button
+                type="text"
+                icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                onClick={() => setCollapsed(!collapsed)}
+                className="h-8 w-8"
+              />
+              <Breadcrumb items={breadcrumbItems} />
+            </div>
+            <div className="flex items-center gap-1.5">
               <UpdateIndicator />
-              {/* 订单通知铃 */}
               <NotificationBell />
-              {/* 全屏切换（参考 guibiao header-actions） */}
               <Tooltip title={fullscreen ? '退出全屏' : '全屏'}>
                 <Button
                   type="text"
+                  className="h-8 w-8"
                   aria-label={fullscreen ? '退出全屏' : '全屏'}
                   icon={fullscreen ? <ShrinkOutlined /> : <ExpandOutlined />}
                   onClick={() => void toggleFullscreen()}
                 />
               </Tooltip>
-              {/* 明暗快速切换（与 Vue 右上角对齐） */}
               <Tooltip title={isDark ? '切换到亮色' : '切换到暗色'}>
                 <Button
                   type="text"
+                  className="h-8 w-8"
                   aria-label={isDark ? '切换到亮色' : '切换到暗色'}
-                  icon={<MoonOutlined />}
+                  icon={isDark ? <SunOutlined /> : <MoonOutlined />}
                   onClick={() => setMode(isDark ? 'light' : 'dark')}
                 />
               </Tooltip>
-              {/* 打开个性化设置抽屉（与 Vue 主题笔一致） */}
               <Tooltip title="个性化设置">
                 <Button
                   type="text"
+                  className="h-8 w-8"
                   aria-label="个性化设置"
                   icon={<BgColorsOutlined />}
                   onClick={() => setSettingsOpen(true)}
                 />
               </Tooltip>
-              {/* 用户区：Vue 风格方块头像 + 用户名，hover 呈主色描边 */}
+              <span
+                aria-hidden
+                className="mx-1 inline-block"
+                style={{ width: 1, height: 18, background: 'var(--app-border)' }}
+              />
               <Dropdown
                 menu={{ items: userMenuItems, onClick: handleUserMenuClick }}
                 trigger={['click']}
@@ -218,14 +242,11 @@ const MainLayout: React.FC = () => {
                   <DownOutlined style={{ fontSize: 10 }} />
                 </button>
               </Dropdown>
-            </Space>
+            </div>
           </Header>
           <Content
-            className="layout-content m-6 min-h-70 overflow-auto rounded p-6"
-            style={{
-              background: 'var(--antd-bg-surface)',
-              boxShadow: '0 2px 12px 0 rgba(0,0,0,0.03)',
-            }}
+            className="flex-1 overflow-auto p-6"
+            style={{ background: 'var(--app-bg-canvas)' }}
           >
             <Suspense
               fallback={
@@ -240,7 +261,7 @@ const MainLayout: React.FC = () => {
         </Layout>
       </Layout>
       <ThemeSettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-    </ConfigProvider>
+    </>
   )
 }
 

@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  Card,
-  Descriptions,
-  Tag,
-  Button,
-  message,
-  Select,
-  Segmented,
-  Empty,
-  Spin,
-  theme,
-} from 'antd'
+import { Descriptions, Tag, Button, message, Select, Segmented, Empty, Spin, theme } from 'antd'
 import { PlayCircleOutlined, PauseCircleOutlined } from '@ant-design/icons'
 import {
   getServerInfo,
@@ -163,23 +152,16 @@ const ServerPage = () => {
   }, [fetchInfo])
 
   return (
-    <div className="monitor-server-page" style={{ padding: 20 }}>
-      {/* 头部 */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 20,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 24 }}>服务器监控</h2>
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">服务器监控</h1>
+          <p className="page-header__desc">实时采集主机、CPU 与 JVM 运行指标</p>
+        </div>
+        <div className="flex items-center gap-3">
           <Tag color={isMonitoring ? 'success' : 'default'}>
             {isMonitoring ? '实时监控中' : '未连接'}
           </Tag>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {!isMonitoring ? (
             <Button
               type="primary"
@@ -195,13 +177,15 @@ const ServerPage = () => {
             </Button>
           )}
         </div>
-      </div>
+      </header>
 
       <Spin spinning={!serverInfo}>
         {serverInfo && (
-          <>
-            {/* 系统信息 */}
-            <Card title="系统信息" style={{ marginBottom: 20 }}>
+          <div className="flex flex-col gap-4">
+            <div className="surface-card">
+              <h2 className="mb-4 text-base font-semibold text-[var(--app-text-primary)]">
+                系统信息
+              </h2>
               <Descriptions column={2} bordered size="small">
                 <Descriptions.Item label="操作系统">{serverInfo.sys.os}</Descriptions.Item>
                 <Descriptions.Item label="系统架构">{serverInfo.sys.arch}</Descriptions.Item>
@@ -215,15 +199,13 @@ const ServerPage = () => {
                 <Descriptions.Item label="启动时间">{serverInfo.jvm.startTime}</Descriptions.Item>
                 <Descriptions.Item label="运行时长">{serverInfo.jvm.runTime}</Descriptions.Item>
               </Descriptions>
-            </Card>
+            </div>
 
-            {/* 指标卡 */}
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                 gap: 16,
-                marginBottom: 20,
               }}
             >
               {metrics.map((metric) => (
@@ -235,11 +217,12 @@ const ServerPage = () => {
               ))}
             </div>
 
-            {/* 历史趋势 */}
-            <Card
-              title="历史趋势"
-              extra={
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div className="surface-card">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="m-0 text-base font-semibold text-[var(--app-text-primary)]">
+                  历史趋势
+                </h2>
+                <div className="flex flex-wrap items-center gap-3">
                   <Select
                     style={{ width: 220 }}
                     value={selectedMetricKey}
@@ -252,8 +235,7 @@ const ServerPage = () => {
                     options={RANGE_OPTIONS}
                   />
                 </div>
-              }
-            >
+              </div>
               <Spin spinning={loadingHistory}>
                 <div style={{ position: 'relative', minHeight: 320 }}>
                   <div ref={chartContainerRef} style={{ height: 320 }} />
@@ -282,8 +264,8 @@ const ServerPage = () => {
                   )}
                 </div>
               </Spin>
-            </Card>
-          </>
+            </div>
+          </div>
         )}
       </Spin>
     </div>

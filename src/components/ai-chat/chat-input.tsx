@@ -8,12 +8,6 @@ const MIN_QUESTION_LENGTH = 2
 
 const MAX_QUESTION_LENGTH = 2000
 
-const BUTTON_ICON_CONFIG = {
-  size: 18,
-  sendFill: '#fff',
-  cancelFill: '#666',
-}
-
 interface ChatInputProps {
   /** 是否正在进行会话（显示取消按钮，隐藏发送按钮） */
   pending: boolean
@@ -99,7 +93,7 @@ const ChatInput = ({
   }
 
   return (
-    <div className="chat-input-container flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_2px_16px_0_rgba(30,58,138,0.04)] transition-all duration-300 focus-within:border-blue-500 focus-within:shadow-[0_4px_24px_0_rgba(59,130,246,0.08)] dark:border-slate-700 dark:shadow-none">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-bg-surface)] p-4 transition-colors focus-within:border-[var(--app-primary)]">
       <Input.TextArea
         value={question}
         variant="borderless"
@@ -112,19 +106,19 @@ const ChatInput = ({
       />
 
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-[var(--app-text-muted)]">
           <span className="flex items-center gap-1">
-            <Code theme="outline" size={16} fill="#94a3b8" />
+            <Code theme="outline" size={16} fill="currentColor" />
             <span>支持代码高亮</span>
           </span>
           <span className="mx-2">|</span>
           <span className="flex items-center gap-1">
-            <Info theme="outline" size={16} fill="#94a3b8" />
+            <Info theme="outline" size={16} fill="currentColor" />
             <span>支持 Markdown 格式</span>
           </span>
           <span className="mx-2">|</span>
           <span className="flex items-center gap-1">
-            <Keyboard theme="outline" size={16} fill="#94a3b8" />
+            <Keyboard theme="outline" size={16} fill="currentColor" />
             <span>按 Enter 发送，Shift + Enter 换行</span>
           </span>
         </div>
@@ -135,13 +129,9 @@ const ChatInput = ({
               type="button"
               disabled={isDisabled(question)}
               onClick={submit}
-              className="flex items-center justify-center rounded-xl border-0 bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-2.5 font-medium text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:from-blue-600 hover:to-blue-700 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-400 disabled:hover:translate-y-0 dark:from-blue-600 dark:to-blue-700 dark:hover:from-blue-700 dark:hover:to-blue-800 dark:disabled:from-slate-600 dark:disabled:to-slate-700"
+              className="flex items-center justify-center rounded-xl border-0 bg-[var(--app-primary)] px-6 py-2.5 font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Send
-                theme="filled"
-                size={BUTTON_ICON_CONFIG.size}
-                fill={BUTTON_ICON_CONFIG.sendFill}
-              />
+              <Send theme="filled" size={18} fill="currentColor" />
               <span className="ml-1.5 text-sm font-medium">发送</span>
             </button>
           ) : null}
@@ -150,13 +140,9 @@ const ChatInput = ({
             <button
               type="button"
               onClick={onCancel}
-              className="flex items-center justify-center rounded-xl border-0 bg-slate-100 px-6 py-2.5 font-medium text-slate-600 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
+              className="flex items-center justify-center rounded-xl border-0 bg-[var(--app-bg-subtle)] px-6 py-2.5 font-medium text-[var(--app-text-primary)]"
             >
-              <CloseOne
-                theme="filled"
-                size={BUTTON_ICON_CONFIG.size}
-                fill={BUTTON_ICON_CONFIG.cancelFill}
-              />
+              <CloseOne theme="filled" size={18} fill="currentColor" />
               <span className="ml-1.5 text-sm font-medium">取消</span>
             </button>
           ) : null}

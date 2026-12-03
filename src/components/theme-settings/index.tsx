@@ -138,7 +138,7 @@ const ThemeSettingsDrawer: React.FC<ThemeSettingsDrawerProps> = ({ open, onClose
 
         <div className="theme-drawer__footnote">
           <Text type="secondary" className="text-xs">
-            偏好保存在本地浏览器 study_java_react_theme 键，仅对当前设备生效。
+            外观偏好仅保存在当前浏览器本地。
           </Text>
         </div>
       </div>

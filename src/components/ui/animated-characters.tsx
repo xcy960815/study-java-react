@@ -272,7 +272,7 @@ export function AnimatedCharacters({
           left: '14%',
           width: '32.7%',
           height: isTyping || isHidingPassword ? '110%' : '100%',
-          backgroundColor: '#6c3ff5',
+          backgroundColor: 'var(--app-primary)',
           borderRadius: '10px 10px 0 0',
           zIndex: 1,
           transform: isShowingPassword

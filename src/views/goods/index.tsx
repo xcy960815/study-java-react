@@ -121,8 +121,13 @@ const GoodsPage: React.FC = () => {
     return item?.dictName || String(val)
   }
 
-  /** 搜索 */
   const handleSearch = () => {
+    setPageNum(1)
+    void fetchList(1, pageSize)
+  }
+
+  const handleReset = () => {
+    searchForm.resetFields()
     setPageNum(1)
     void fetchList(1, pageSize)
   }
@@ -266,86 +271,98 @@ const GoodsPage: React.FC = () => {
   ]
 
   return (
-    <div className="goods-page" style={{ padding: 16 }}>
-      {/* 搜索 */}
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="goodsName" label="商品名称">
-          <Input placeholder="商品名称" allowClear style={{ width: 200 }} />
-        </Form.Item>
-        <Form.Item name="goodsCategoryId" label="商品分类">
-          <TreeSelect
-            allowClear
-            treeDefaultExpandAll
-            placeholder="商品分类"
-            treeData={toCategoryTree(categoryTree)}
-            style={{ width: 200 }}
-          />
-        </Form.Item>
-        <Form.Item name="goodsSellStatus" label="上架状态">
-          <Select placeholder="上架状态" allowClear style={{ width: 200 }}>
-            {sellStatusOptions.map((item) => (
-              <Select.Option key={item.id} value={Number(item.dictValue)}>
-                {item.dictName}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <Form.Item>
-          <Button type="primary" onClick={handleSearch}>
-            搜索
-          </Button>
-        </Form.Item>
-      </Form>
-
-      <Button type="primary" onClick={handleAdd} style={{ marginBottom: 16 }}>
-        新增商品
-      </Button>
-      {canPlaceOrder && (
-        <Button
-          type="primary"
-          ghost
-          disabled={!selectedRowKeys.length}
-          onClick={() =>
-            openCheckout(tableData.filter((item) => selectedRowKeys.includes(item.goodsId)))
-          }
-          style={{ marginBottom: 16, marginLeft: 8 }}
-        >
-          购买已选商品（{selectedRowKeys.length}）
-        </Button>
-      )}
-
-      {/* 表格 */}
-      <Table
-        rowKey="goodsId"
-        columns={columns}
-        dataSource={tableData}
-        loading={loading}
-        pagination={false}
-        scroll={{ x: 1700 }}
-        rowSelection={
-          canPlaceOrder
-            ? {
-                selectedRowKeys,
-                onChange: setSelectedRowKeys,
-                getCheckboxProps: (record) => ({
-                  disabled: record.goodsSellStatus !== 1 || record.stockNum < 1,
-                }),
-              }
-            : undefined
-        }
-      />
-      {total > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-          <Pagination
-            current={pageNum}
-            pageSize={pageSize}
-            total={total}
-            showSizeChanger
-            showTotal={(t) => `共 ${t} 条`}
-            onChange={handlePageChange}
-          />
+    <div className="page-shell goods-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">商品管理</h1>
+          <p className="page-header__desc">维护商品信息、库存与上架状态</p>
         </div>
-      )}
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="goodsName" label="商品名称">
+            <Input placeholder="商品名称" allowClear style={{ width: 200 }} />
+          </Form.Item>
+          <Form.Item name="goodsCategoryId" label="商品分类">
+            <TreeSelect
+              allowClear
+              treeDefaultExpandAll
+              placeholder="商品分类"
+              treeData={toCategoryTree(categoryTree)}
+              style={{ width: 200 }}
+            />
+          </Form.Item>
+          <Form.Item name="goodsSellStatus" label="上架状态">
+            <Select placeholder="上架状态" allowClear style={{ width: 200 }}>
+              {sellStatusOptions.map((item) => (
+                <Select.Option key={item.id} value={Number(item.dictValue)}>
+                  {item.dictName}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button type="primary" onClick={handleSearch}>
+                搜索
+              </Button>
+              <Button onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
+
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Space wrap>
+            {canPlaceOrder && (
+              <Button
+                type="primary"
+                disabled={!selectedRowKeys.length}
+                onClick={() =>
+                  openCheckout(tableData.filter((item) => selectedRowKeys.includes(item.goodsId)))
+                }
+              >
+                购买已选商品（{selectedRowKeys.length}）
+              </Button>
+            )}
+            <Button type="primary" onClick={handleAdd}>
+              新增商品
+            </Button>
+          </Space>
+        </div>
+        <Table
+          rowKey="goodsId"
+          columns={columns}
+          dataSource={tableData}
+          loading={loading}
+          pagination={false}
+          scroll={{ x: 1700 }}
+          rowSelection={
+            canPlaceOrder
+              ? {
+                  selectedRowKeys,
+                  onChange: setSelectedRowKeys,
+                  getCheckboxProps: (record) => ({
+                    disabled: record.goodsSellStatus !== 1 || record.stockNum < 1,
+                  }),
+                }
+              : undefined
+          }
+        />
+        {total > 0 && (
+          <div className="flex justify-end" style={{ marginTop: 16 }}>
+            <Pagination
+              current={pageNum}
+              pageSize={pageSize}
+              total={total}
+              showSizeChanger
+              showTotal={(t) => `共 ${t} 条`}
+              onChange={handlePageChange}
+            />
+          </div>
+        )}
+      </div>
 
       {/* 新增/编辑弹窗 */}
       <Modal
@@ -355,7 +372,7 @@ const GoodsPage: React.FC = () => {
         onCancel={() => setModalVisible(false)}
         width={600}
       >
-        <Form form={editForm} labelCol={{ span: 6 }} wrapperCol={{ span: 16 }}>
+        <Form form={editForm} layout="vertical">
           <Form.Item
             name="goodsName"
             label="商品名称"

@@ -263,64 +263,72 @@ const RoleList: React.FC = () => {
   ]
 
   return (
-    <div className="system-role-page">
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="roleName" label="角色名称">
-          <Input
-            placeholder="请输入角色名称"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="roleCode" label="角色编码">
-          <Input
-            placeholder="请输入角色编码"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="status" label="状态">
-          <Select placeholder="请选择状态" style={{ width: 200 }} allowClear>
-            <Option value={1}>正常</Option>
-            <Option value={0}>停用</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" onClick={handleSearch}>
-              搜索
-            </Button>
-            <Button onClick={handleReset}>重置</Button>
-          </Space>
-        </Form.Item>
-      </Form>
+    <div className="page-shell system-role-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">角色管理</h1>
+          <p className="page-header__desc">配置角色权限与菜单范围</p>
+        </div>
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="roleName" label="角色名称">
+            <Input
+              placeholder="请输入角色名称"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="roleCode" label="角色编码">
+            <Input
+              placeholder="请输入角色编码"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="status" label="状态">
+            <Select placeholder="请选择状态" style={{ width: 200 }} allowClear>
+              <Option value={1}>正常</Option>
+              <Option value={0}>停用</Option>
+            </Select>
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button type="primary" onClick={handleSearch}>
+                搜索
+              </Button>
+              <Button onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
 
-      <Space style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增角色
-        </Button>
-      </Space>
-
-      <Table
-        columns={columns}
-        dataSource={tableData}
-        rowKey="id"
-        loading={loading}
-        pagination={{
-          current: pagination.current,
-          pageSize: pagination.pageSize,
-          total,
-          showSizeChanger: true,
-          defaultPageSize,
-          showQuickJumper: true,
-          showTotal: (t) => `共 ${t} 条`,
-        }}
-        onChange={handleTableChange}
-        scroll={{ x: 'max-content' }}
-        bordered
-      />
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增角色
+          </Button>
+        </div>
+        <Table
+          columns={columns}
+          dataSource={tableData}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total,
+            showSizeChanger: true,
+            defaultPageSize,
+            showQuickJumper: true,
+            showTotal: (t) => `共 ${t} 条`,
+          }}
+          onChange={handleTableChange}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
 
       <Modal
         title={modalTitle}

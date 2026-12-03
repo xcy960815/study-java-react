@@ -34,9 +34,9 @@ const MetricCard = ({
     <article
       style={{
         minHeight: 130,
-        border: `1px solid ${metric.status === 'ok' || metric.status === 'unavailable' ? token.colorBorder : statusColor}`,
-        borderRadius: 8,
-        background: token.colorBgContainer,
+        border: '1px solid var(--app-border)',
+        borderRadius: 'var(--app-radius-lg)',
+        background: 'var(--app-bg-surface)',
         padding: '16px 20px',
         transition: 'border-color 0.3s ease',
       }}

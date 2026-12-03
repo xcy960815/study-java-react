@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FC } from 'react'
 import { Button, Form, Input, message } from 'antd'
 import { updateUserPassword } from '@/apis/system/user'
 import { eventEmitter } from '@/utils/event-emits'
@@ -14,7 +14,7 @@ interface ChangePasswordFormValues {
  * 修改密码表单：个人中心与独立修改密码页共用。
  * 成功后清除本地登录态并广播 logout，由路由桥统一跳回登录页。
  */
-export const ChangePasswordForm: React.FC = () => {
+export const ChangePasswordForm: FC = () => {
   const [form] = Form.useForm<ChangePasswordFormValues>()
   const [submitting, setSubmitting] = useState(false)
 
@@ -41,7 +41,7 @@ export const ChangePasswordForm: React.FC = () => {
   }
 
   return (
-    <Form form={form} layout="vertical" style={{ maxWidth: 480 }}>
+    <Form form={form} layout="vertical" className="max-w-[480px]">
       <Form.Item
         name="originalPassword"
         label="原始密码"

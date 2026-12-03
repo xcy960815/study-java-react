@@ -5,8 +5,12 @@ import {
   LockOutlined,
   SafetyCertificateOutlined,
   ArrowRightOutlined,
+  MoonOutlined,
+  SunOutlined,
 } from '@ant-design/icons'
 import { Link, useNavigate } from 'react-router-dom'
+import { useThemeStore } from '@/store'
+import { useResolvedIsDark } from '@/hooks/useResolvedTheme'
 import { loginModule } from '@/apis'
 import type { RegisterRequestDto } from '@/apis/login'
 import { AnimatedCharacters } from '@/components/ui/animated-characters'
@@ -24,6 +28,9 @@ const Register: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
+  const setMode = useThemeStore((state) => state.setMode)
+  const isDark = useResolvedIsDark()
+
   const usernameValue = Form.useWatch('username', form)
   const passwordValue = Form.useWatch('password', form)
   const confirmPasswordValue = Form.useWatch('confirmPassword', form)
@@ -37,7 +44,7 @@ const Register: React.FC = () => {
     captchaValue.length !== 4
 
   useEffect(() => {
-    handleGetCaptcha()
+    void handleGetCaptcha()
   }, [])
 
   useEffect(() => {
@@ -63,10 +70,7 @@ const Register: React.FC = () => {
     setRegistering(true)
     setErrorMessage('')
     try {
-      const registerData = { ...values }
-      registerData.captchaId = captchaId
-
-      await loginModule.register(registerData)
+      await loginModule.register({ ...values, captchaId })
       message.success('注册成功，请登录')
       navigate('/login', { replace: true })
     } catch {
@@ -78,222 +82,185 @@ const Register: React.FC = () => {
   }
 
   const applicationTitle = import.meta.env.VITE_APP_TITLE || 'Study Java React'
+  const titleMark =
+    applicationTitle
+      .split(/\s+/)
+      .map((part: string) => part.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 3) || applicationTitle.charAt(0).toUpperCase()
   const visiblePasswordLength =
     (showPassword ? (passwordValue?.length ?? 0) : 0) +
     (showConfirmPassword ? (confirmPasswordValue?.length ?? 0) : 0)
 
   return (
-    <div className="register-page relative h-screen overflow-hidden bg-[#f6f0ff] text-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(108,63,245,0.24),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(255,155,107,0.28),transparent_26%),linear-gradient(135deg,#fff8ef_0%,#f4f2ff_48%,#eef7ff_100%)]" />
-      <div className="absolute left-[-10%] top-[-10%] h-72 w-72 rounded-full bg-[#6c3ff5]/18 blur-3xl" />
-      <div className="absolute bottom-[-14%] right-[-8%] h-80 w-80 rounded-full bg-[#ff9b6b]/24 blur-3xl" />
-
-      <div className="relative grid h-full lg:grid-cols-[1.08fr_0.92fr]">
-        <section className="relative hidden h-full overflow-hidden bg-[#130c2f] px-12 py-8 text-white lg:flex lg:flex-col">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(232,215,84,0.20),transparent_28%),radial-gradient(circle_at_85%_18%,rgba(108,63,245,0.48),transparent_28%),radial-gradient(circle_at_72%_82%,rgba(255,155,107,0.30),transparent_26%)]" />
-          <div className="absolute left-10 top-14 h-28 w-28 rounded-full border border-white/10 bg-white/6 blur-2xl" />
-          <div className="absolute bottom-8 right-10 h-52 w-52 rounded-full border border-white/10 bg-[#6c3ff5]/20 blur-3xl" />
-
-          <div className="relative z-10 flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/14 text-lg font-bold tracking-[0.26em] text-white shadow-[0_18px_40px_rgba(0,0,0,0.24)]">
-              CC
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.38em] text-white/60">
-                New Account
-              </p>
-              <h1 className="text-2xl font-semibold tracking-[0.08em]">{applicationTitle}</h1>
-            </div>
+    <div className="min-h-screen grid lg:grid-cols-[1.05fr_0.95fr]">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0f1420] p-12 text-white lg:flex">
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-white"
+            style={{ background: 'var(--app-primary)' }}
+          >
+            {titleMark}
           </div>
+          <span className="text-lg font-semibold">{applicationTitle}</span>
+        </div>
 
-          <div className="relative z-10 mt-10 max-w-xl">
-            <span className="inline-flex rounded-full border border-white/12 bg-white/8 px-4 py-1 text-xs font-medium tracking-[0.28em] uppercase text-white/72">
-              Create Access
-            </span>
-            <h2 className="mt-5 text-5xl font-semibold leading-tight">
-              注册一个全新的
-              <span className="block text-[#f4c95d]">系统工作台账号。</span>
-            </h2>
-            <p className="mt-4 max-w-lg text-base leading-7 text-white/72">
-              保持你现有项目的注册接口和验证码流程，只把入口界面升级成更统一、更有记忆点的第一屏。
-            </p>
-          </div>
+        <div className="max-w-md">
+          <h2 className="text-3xl font-semibold leading-tight">创建工作台账号</h2>
+          <p className="mt-3 text-base leading-7 text-white/70">
+            集权限管理、业务流转、实时监控与 AI 对话于一体的研发工作台。
+          </p>
+        </div>
 
-          <div className="relative z-10 mt-auto flex items-end justify-center xl:justify-start">
-            <AnimatedCharacters
-              isTyping={isTyping}
-              showPassword={showPassword || showConfirmPassword}
-              passwordLength={visiblePasswordLength}
-            />
-          </div>
-        </section>
+        <AnimatedCharacters
+          isTyping={isTyping}
+          showPassword={showPassword || showConfirmPassword}
+          passwordLength={visiblePasswordLength}
+        />
+      </aside>
 
-        <section className="relative flex h-full items-center justify-center overflow-hidden px-5 py-4 sm:px-8 lg:px-12">
-          <div className="max-h-[calc(100vh-2rem)] w-full max-w-120 overflow-y-auto rounded-4xl border border-white/70 bg-white/82 p-5 shadow-[0_32px_80px_rgba(15,23,42,0.12)] backdrop-blur-xl sm:max-h-[calc(100vh-2.5rem)] sm:p-7">
-            <div className="mb-6">
-              <span className="inline-flex rounded-full bg-[#efe7ff] px-3 py-1 text-xs font-semibold tracking-[0.22em] uppercase text-[#6c3ff5]">
-                Join In
-              </span>
-              <h3 className="mt-3 text-3xl font-semibold tracking-[0.04em] text-slate-900">
-                创建 {applicationTitle} 账号
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                填写账号信息完成注册，注册成功后会自动跳转回登录页面。
-              </p>
+      <section
+        className="relative flex flex-col items-center justify-center p-6 sm:p-10"
+        style={{ background: 'var(--app-bg-canvas)' }}
+      >
+        <button
+          type="button"
+          aria-label="切换亮暗模式"
+          className="absolute top-5 right-5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border border-[var(--app-border)] bg-[var(--app-bg-surface)] text-[var(--app-text-secondary)] transition hover:bg-[var(--app-bg-hover)]"
+          onClick={() => setMode(isDark ? 'light' : 'dark')}
+        >
+          {isDark ? <SunOutlined /> : <MoonOutlined />}
+        </button>
+
+        <p className="page-header__title mb-6 text-center lg:hidden">{applicationTitle}</p>
+
+        <div className="surface-card max-w-[420px] w-full rounded-2xl p-8">
+          <h3 className="page-header__title mb-6 text-[22px]">注册</h3>
+
+          {errorMessage ? (
+            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-500 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-400">
+              {errorMessage}
             </div>
+          ) : null}
 
-            {errorMessage ? (
-              <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-500">
-                {errorMessage}
-              </div>
-            ) : null}
-
-            <Form
-              form={form}
-              name="registerForm"
-              onFinish={handleRegister}
-              size="large"
-              layout="vertical"
+          <Form
+            form={form}
+            name="registerForm"
+            onFinish={handleRegister}
+            size="large"
+            layout="vertical"
+          >
+            <Form.Item
+              name="username"
+              label="账号"
+              rules={[{ required: true, message: '请输入账号' }]}
             >
-              <Form.Item
-                label={
-                  <span className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500">
-                    账号
-                  </span>
-                }
-                name="username"
-                className="mb-4"
-                rules={[{ required: true, message: '请输入账号' }]}
-              >
+              <Input
+                prefix={<UserOutlined />}
+                placeholder="请输入账号"
+                autoComplete="username"
+                onFocus={() => setIsTyping(true)}
+                onBlur={() => setIsTyping(false)}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="password"
+              label="密码"
+              rules={[
+                { required: true, message: '请输入密码' },
+                { min: 6, message: '密码至少需要 6 位' },
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="请输入密码"
+                autoComplete="new-password"
+                visibilityToggle={{
+                  visible: showPassword,
+                  onVisibleChange: setShowPassword,
+                }}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="confirmPassword"
+              label="确认密码"
+              dependencies={['password']}
+              rules={[
+                { required: true, message: '请再次输入密码' },
+                ({ getFieldValue }) => ({
+                  validator(_, value) {
+                    if (!value || getFieldValue('password') === value) {
+                      return Promise.resolve()
+                    }
+
+                    return Promise.reject(new Error('两次输入的密码不一致'))
+                  },
+                }),
+              ]}
+            >
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="请再次输入密码"
+                autoComplete="new-password"
+                visibilityToggle={{
+                  visible: showConfirmPassword,
+                  onVisibleChange: setShowConfirmPassword,
+                }}
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="captcha"
+              label="验证码"
+              rules={[
+                { required: true, message: '请输入验证码' },
+                { len: 4, message: '验证码长度应为 4 位' },
+              ]}
+            >
+              <div className="grid grid-cols-[1fr_112px] gap-3">
                 <Input
-                  prefix={<UserOutlined className="text-slate-400" />}
-                  placeholder="请输入账号"
-                  autoComplete="username"
-                  onFocus={() => setIsTyping(true)}
-                  onBlur={() => setIsTyping(false)}
-                  className="h-13! rounded-2xl! border-slate-200! bg-slate-50! px-4! text-slate-900! placeholder:text-slate-400! hover:border-[#6c3ff5]! focus-within:border-[#6c3ff5]! focus-within:shadow-[0_0_0_4px_rgba(108,63,245,0.12)]!"
+                  prefix={<SafetyCertificateOutlined />}
+                  placeholder="请输入验证码"
+                  autoComplete="off"
+                  maxLength={4}
                 />
-              </Form.Item>
-
-              <Form.Item
-                label={
-                  <span className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500">
-                    密码
-                  </span>
-                }
-                name="password"
-                className="mb-4"
-                rules={[
-                  { required: true, message: '请输入密码' },
-                  { min: 6, message: '密码至少需要 6 位' },
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-slate-400" />}
-                  placeholder="请输入密码"
-                  autoComplete="new-password"
-                  visibilityToggle={{
-                    visible: showPassword,
-                    onVisibleChange: setShowPassword,
-                  }}
-                  className="h-13! rounded-2xl! border-slate-200! bg-slate-50! px-4! text-slate-900! placeholder:text-slate-400! hover:border-[#6c3ff5]! focus-within:border-[#6c3ff5]! focus-within:shadow-[0_0_0_4px_rgba(108,63,245,0.12)]!"
-                />
-              </Form.Item>
-
-              <Form.Item
-                label={
-                  <span className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500">
-                    确认密码
-                  </span>
-                }
-                name="confirmPassword"
-                className="mb-4"
-                dependencies={['password']}
-                rules={[
-                  { required: true, message: '请再次输入密码' },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue('password') === value) {
-                        return Promise.resolve()
-                      }
-
-                      return Promise.reject(new Error('两次输入的密码不一致'))
-                    },
-                  }),
-                ]}
-              >
-                <Input.Password
-                  prefix={<LockOutlined className="text-slate-400" />}
-                  placeholder="请再次输入密码"
-                  autoComplete="new-password"
-                  visibilityToggle={{
-                    visible: showConfirmPassword,
-                    onVisibleChange: setShowConfirmPassword,
-                  }}
-                  className="h-13! rounded-2xl! border-slate-200! bg-slate-50! px-4! text-slate-900! placeholder:text-slate-400! hover:border-[#6c3ff5]! focus-within:border-[#6c3ff5]! focus-within:shadow-[0_0_0_4px_rgba(108,63,245,0.12)]!"
-                />
-              </Form.Item>
-
-              <Form.Item
-                label={
-                  <span className="text-xs font-semibold tracking-[0.18em] uppercase text-slate-500">
-                    验证码
-                  </span>
-                }
-                name="captcha"
-                className="mb-4"
-                rules={[
-                  { required: true, message: '请输入验证码' },
-                  { len: 4, message: '验证码长度应为 4 位' },
-                ]}
-              >
-                <div className="grid grid-cols-[1fr_112px] gap-3">
-                  <Input
-                    prefix={<SafetyCertificateOutlined className="text-slate-400" />}
-                    placeholder="请输入验证码"
-                    autoComplete="off"
-                    maxLength={4}
-                    className="h-13! rounded-2xl! border-slate-200! bg-slate-50! px-4! text-slate-900! placeholder:text-slate-400! hover:border-[#6c3ff5]! focus-within:border-[#6c3ff5]! focus-within:shadow-[0_0_0_4px_rgba(108,63,245,0.12)]!"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleGetCaptcha}
-                    className="flex h-13 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 transition hover:border-[#6c3ff5] hover:bg-white"
-                  >
-                    {captchaUrl ? (
-                      <img src={captchaUrl} alt="captcha" className="h-full w-full object-fill" />
-                    ) : (
-                      <span className="text-xs text-slate-400">
-                        {captchaLoading ? '加载中' : '点击重试'}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              </Form.Item>
-
-              <Form.Item className="mb-5">
-                <InteractiveHoverButton
-                  type="submit"
-                  text={registering ? '注册中...' : '创建账号'}
-                  disabled={isFormIncomplete || registering}
-                  overlayClassName="bg-[#6c3ff5] text-white"
-                  icon={<ArrowRightOutlined />}
-                />
-              </Form.Item>
-
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-                <span>已经有账号？</span>
-                <Link
-                  to="/login"
-                  className="font-semibold text-[#6c3ff5] transition hover:text-[#5730d6]"
+                <button
+                  type="button"
+                  onClick={() => void handleGetCaptcha()}
+                  className="flex h-10 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--app-border)] bg-[var(--app-bg-subtle)] transition hover:bg-[var(--app-bg-hover)]"
                 >
-                  返回登录
-                </Link>
+                  {captchaUrl ? (
+                    <img src={captchaUrl} alt="captcha" className="h-full w-full object-fill" />
+                  ) : (
+                    <span className="text-xs text-[var(--app-text-muted)]">
+                      {captchaLoading ? '加载中' : '点击重试'}
+                    </span>
+                  )}
+                </button>
               </div>
-            </Form>
-          </div>
-        </section>
-      </div>
+            </Form.Item>
+
+            <Form.Item className="mb-3">
+              <InteractiveHoverButton
+                type="submit"
+                text={registering ? '注册中...' : '创建账号'}
+                disabled={isFormIncomplete || registering}
+                icon={<ArrowRightOutlined />}
+              />
+            </Form.Item>
+
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--app-border)] bg-[var(--app-bg-subtle)] px-4 py-3 text-sm text-[var(--app-text-secondary)]">
+              <span>已经有账号？</span>
+              <Link to="/login" className="font-semibold text-[var(--app-primary)]">
+                返回登录
+              </Link>
+            </div>
+          </Form>
+        </div>
+      </section>
     </div>
   )
 }

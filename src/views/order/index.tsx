@@ -18,6 +18,7 @@ import {
   Spin,
   Table,
   Tag,
+  theme,
   Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -80,6 +81,7 @@ const PayStatusTag = ({ status }: { status: Order['payStatus'] }) => {
 }
 
 const OrderPage: React.FC = () => {
+  const { token } = theme.useToken()
   const [searchForm] = Form.useForm<OrderSearchValues>()
   const [searchParams, setSearchParams] = useSearchParams()
   const canQuery = useLoginStore((state) => hasPermission(state.user?.permissions, 'order:query'))
@@ -418,62 +420,65 @@ const OrderPage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: 16 }}>
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="orderNo" label="订单号">
-          <Input allowClear style={{ width: 200 }} />
-        </Form.Item>
-        <Form.Item name="userId" label="用户ID">
-          <InputNumber min={1} precision={0} style={{ width: 130 }} />
-        </Form.Item>
-        <Form.Item name="orderStatus" label="订单状态">
-          <Select
-            allowClear
-            style={{ width: 150 }}
-            options={Object.entries(ORDER_STATUS_META).map(([value, meta]) => ({
-              value: Number(value),
-              label: meta.label,
-            }))}
-          />
-        </Form.Item>
-        <Form.Item name="payStatus" label="支付状态">
-          <Select
-            allowClear
-            style={{ width: 130 }}
-            options={Object.entries(PAY_STATUS_META).map(([value, meta]) => ({
-              value: Number(value),
-              label: meta.label,
-            }))}
-          />
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button
-              type="primary"
-              onClick={() => {
-                setPageNum(1)
-                void fetchList(1, pageSize)
-              }}
-            >
-              查询
-            </Button>
-            <Button
-              onClick={() => {
-                searchForm.resetFields()
-                setPageNum(1)
-                void fetchList(1, pageSize)
-              }}
-            >
-              重置
-            </Button>
-            {canPlaceOrder && (
-              <Button type="primary" onClick={() => void openPlaceOrderDialog()}>
-                提交订单
+    <div className="page-shell">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">订单管理</h1>
+          <p className="page-header__desc">查询、支付与流转订单</p>
+        </div>
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="orderNo" label="订单号">
+            <Input allowClear style={{ width: 200 }} />
+          </Form.Item>
+          <Form.Item name="userId" label="用户ID">
+            <InputNumber min={1} precision={0} style={{ width: 130 }} />
+          </Form.Item>
+          <Form.Item name="orderStatus" label="订单状态">
+            <Select
+              allowClear
+              style={{ width: 150 }}
+              options={Object.entries(ORDER_STATUS_META).map(([value, meta]) => ({
+                value: Number(value),
+                label: meta.label,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item name="payStatus" label="支付状态">
+            <Select
+              allowClear
+              style={{ width: 130 }}
+              options={Object.entries(PAY_STATUS_META).map(([value, meta]) => ({
+                value: Number(value),
+                label: meta.label,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button
+                type="primary"
+                onClick={() => {
+                  setPageNum(1)
+                  void fetchList(1, pageSize)
+                }}
+              >
+                查询
               </Button>
-            )}
-          </Space>
-        </Form.Item>
-      </Form>
+              <Button
+                onClick={() => {
+                  searchForm.resetFields()
+                  setPageNum(1)
+                  void fetchList(1, pageSize)
+                }}
+              >
+                重置
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
 
       {lastPayment && (
         <Alert
@@ -481,36 +486,45 @@ const OrderPage: React.FC = () => {
           showIcon
           type="success"
           style={{ marginBottom: 16 }}
-          message={`订单 ${lastPayment.orderNo} 支付成功`}
+          title={`订单 ${lastPayment.orderNo} 支付成功`}
           description={`交易流水号：${lastPayment.transactionNo}${lastPayment.idempotent ? '（幂等重试返回原支付结果）' : ''}`}
           onClose={() => setLastPayment(null)}
         />
       )}
 
-      <Table
-        rowKey="orderId"
-        columns={columns}
-        dataSource={tableData}
-        loading={loading}
-        pagination={false}
-        scroll={{ x: 1250 }}
-      />
-      {total > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-          <Pagination
-            current={pageNum}
-            pageSize={pageSize}
-            total={total}
-            showSizeChanger
-            showTotal={(value) => `共 ${value} 条`}
-            onChange={(page, size) => {
-              setPageNum(page)
-              setPageSize(size)
-              void fetchList(page, size)
-            }}
-          />
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {canPlaceOrder && (
+            <Button type="primary" onClick={() => void openPlaceOrderDialog()}>
+              提交订单
+            </Button>
+          )}
         </div>
-      )}
+        <Table
+          rowKey="orderId"
+          columns={columns}
+          dataSource={tableData}
+          loading={loading}
+          pagination={false}
+          scroll={{ x: 1250 }}
+        />
+        {total > 0 && (
+          <div className="flex justify-end" style={{ marginTop: 16 }}>
+            <Pagination
+              current={pageNum}
+              pageSize={pageSize}
+              total={total}
+              showSizeChanger
+              showTotal={(value) => `共 ${value} 条`}
+              onChange={(page, size) => {
+                setPageNum(page)
+                setPageSize(size)
+                void fetchList(page, size)
+              }}
+            />
+          </div>
+        )}
+      </div>
 
       <Drawer
         title="订单详情"
@@ -551,7 +565,7 @@ const OrderPage: React.FC = () => {
               type="info"
               showIcon
               style={{ marginTop: 16 }}
-              message="后端当前未提供订单商品明细查询接口，页面不展示或伪造商品明细。"
+              title="后端当前未提供订单商品明细查询接口，页面不展示或伪造商品明细。"
             />
           </>
         )}
@@ -572,7 +586,7 @@ const OrderPage: React.FC = () => {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          message="商品价格仅供确认，订单总金额以后端创建订单响应为准。"
+          title="商品价格仅供确认，订单总金额以后端创建订单响应为准。"
         />
         <Form form={placeForm} layout="vertical">
           <Form.Item label="当前用户">
@@ -609,50 +623,73 @@ const OrderPage: React.FC = () => {
         {checkoutGoods.length === 0 && (
           <Typography.Paragraph type="secondary">暂无可选商品。</Typography.Paragraph>
         )}
-        {checkoutGoods.map((item, index) => (
+        {checkoutGoods.length > 0 && (
           <div
-            key={item.goodsId}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '8px 0',
-              borderBottom: '1px solid #f0f0f0',
+              marginTop: 16,
+              padding: 12,
+              borderRadius: 'var(--app-radius-md)',
+              background: 'var(--app-bg-subtle)',
+              border: '1px solid var(--app-border-subtle)',
             }}
           >
-            <Checkbox
-              checked={item.selected}
-              disabled={item.stockNum <= 0}
-              onChange={(event) => {
-                setCheckoutGoods((prev) =>
-                  prev.map((goods, goodsIndex) =>
-                    goodsIndex === index ? { ...goods, selected: event.target.checked } : goods
-                  )
-                )
-              }}
-            >
-              <span style={{ fontWeight: 500 }}>{item.goodsName}</span>
-            </Checkbox>
-            <span style={{ color: '#cf1322', width: 90 }}>{formatAmount(item.sellingPrice)}</span>
-            <span style={{ color: '#888', width: 90 }}>库存 {item.stockNum}</span>
-            <InputNumber
-              min={1}
-              max={Math.min(999, item.stockNum)}
-              value={item.quantity}
-              disabled={!item.selected || item.stockNum <= 0}
-              onChange={(value) => {
-                const quantity = value ?? 1
-                setCheckoutGoods((prev) =>
-                  prev.map((goods, goodsIndex) =>
-                    goodsIndex === index ? { ...goods, quantity } : goods
-                  )
-                )
-              }}
-            />
+            {checkoutGoods.map((item, index) => (
+              <div
+                key={item.goodsId}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '8px 0',
+                  borderBottom:
+                    index < checkoutGoods.length - 1 ? '1px solid var(--app-border)' : undefined,
+                }}
+              >
+                <Checkbox
+                  checked={item.selected}
+                  disabled={item.stockNum <= 0}
+                  onChange={(event) => {
+                    setCheckoutGoods((prev) =>
+                      prev.map((goods, goodsIndex) =>
+                        goodsIndex === index ? { ...goods, selected: event.target.checked } : goods
+                      )
+                    )
+                  }}
+                >
+                  <span style={{ fontWeight: 500 }}>{item.goodsName}</span>
+                </Checkbox>
+                <span className="tabular-nums" style={{ color: token.colorError, width: 90 }}>
+                  {formatAmount(item.sellingPrice)}
+                </span>
+                <span
+                  className="tabular-nums"
+                  style={{ color: 'var(--app-text-muted)', width: 90 }}
+                >
+                  库存 {item.stockNum}
+                </span>
+                <InputNumber
+                  min={1}
+                  max={Math.min(999, item.stockNum)}
+                  value={item.quantity}
+                  disabled={!item.selected || item.stockNum <= 0}
+                  onChange={(value) => {
+                    const quantity = value ?? 1
+                    setCheckoutGoods((prev) =>
+                      prev.map((goods, goodsIndex) =>
+                        goodsIndex === index ? { ...goods, quantity } : goods
+                      )
+                    )
+                  }}
+                />
+              </div>
+            ))}
           </div>
-        ))}
+        )}
         <div style={{ marginTop: 16, fontWeight: 600 }}>
-          展示合计：<span style={{ color: '#cf1322' }}>{formatAmount(displayTotal)}</span>
+          展示合计：
+          <span className="tabular-nums" style={{ color: token.colorError }}>
+            {formatAmount(displayTotal)}
+          </span>
         </div>
       </Modal>
 

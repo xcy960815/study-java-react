@@ -255,58 +255,66 @@ const MenuList: React.FC = () => {
   ]
 
   return (
-    <div className="system-menu-page">
-      <Form form={searchForm} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="menuName" label="菜单名称">
-          <Input
-            placeholder="请输入菜单名称"
-            allowClear
-            style={{ width: 200 }}
-            onPressEnter={handleSearch}
-          />
-        </Form.Item>
-        <Form.Item name="menuType" label="菜单类型">
-          <Select placeholder="菜单类型" style={{ width: 200 }} allowClear>
-            <Option value={0}>目录</Option>
-            <Option value={1}>菜单</Option>
-            <Option value={2}>按钮</Option>
-          </Select>
-        </Form.Item>
-        <Form.Item>
-          <Space>
-            <Button type="primary" onClick={handleSearch}>
-              搜索
-            </Button>
-            <Button onClick={handleReset}>重置</Button>
-          </Space>
-        </Form.Item>
-      </Form>
+    <div className="page-shell system-menu-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-header__title">菜单管理</h1>
+          <p className="page-header__desc">维护系统菜单与权限标识</p>
+        </div>
+      </header>
+      <div className="filter-bar">
+        <Form form={searchForm} layout="inline" className="gap-y-3">
+          <Form.Item name="menuName" label="菜单名称">
+            <Input
+              placeholder="请输入菜单名称"
+              allowClear
+              style={{ width: 200 }}
+              onPressEnter={handleSearch}
+            />
+          </Form.Item>
+          <Form.Item name="menuType" label="菜单类型">
+            <Select placeholder="菜单类型" style={{ width: 200 }} allowClear>
+              <Option value={0}>目录</Option>
+              <Option value={1}>菜单</Option>
+              <Option value={2}>按钮</Option>
+            </Select>
+          </Form.Item>
+          <Form.Item>
+            <Space>
+              <Button type="primary" onClick={handleSearch}>
+                搜索
+              </Button>
+              <Button onClick={handleReset}>重置</Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </div>
 
-      <Space style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          新增菜单
-        </Button>
-      </Space>
-
-      <Table
-        columns={columns}
-        dataSource={treeData}
-        rowKey="id"
-        loading={loading}
-        pagination={{
-          current: pagination.current,
-          pageSize: pagination.pageSize,
-          total,
-          showSizeChanger: true,
-          defaultPageSize,
-          showQuickJumper: true,
-          showTotal: (t) => `共 ${t} 条`,
-        }}
-        onChange={handleTableChange}
-        scroll={{ x: 'max-content' }}
-        bordered
-        expandable={{ childrenColumnName: 'children' }}
-      />
+      <div className="table-card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+            新增菜单
+          </Button>
+        </div>
+        <Table
+          columns={columns}
+          dataSource={treeData}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current: pagination.current,
+            pageSize: pagination.pageSize,
+            total,
+            showSizeChanger: true,
+            defaultPageSize,
+            showQuickJumper: true,
+            showTotal: (t) => `共 ${t} 条`,
+          }}
+          onChange={handleTableChange}
+          scroll={{ x: 'max-content' }}
+          expandable={{ childrenColumnName: 'children' }}
+        />
+      </div>
 
       <Modal
         title={modalTitle}

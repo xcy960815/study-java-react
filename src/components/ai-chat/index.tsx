@@ -100,18 +100,22 @@ const AiChatPanel = ({ model, assistantName, endpoint }: AiChatPanelProps) => {
   }
 
   return (
-    <div className="flex h-[calc(100vh-180px)] flex-col">
-      <div className="mb-1 px-1 text-xs text-slate-500 dark:text-slate-400">
-        当前模型：{model || '未选择'} · 助手：{assistantName}
+    <div
+      className="surface-card flex min-h-[520px] flex-col overflow-hidden"
+      style={{ height: 'calc(100vh - 104px)', padding: 0 }}
+    >
+      <div className="flex shrink-0 items-center justify-between border-b border-[var(--app-border)] px-4 py-3">
+        <span className="text-sm font-medium text-[var(--app-text-primary)]">{assistantName}</span>
+        <span className="text-xs text-[var(--app-text-muted)]">{model || '未选择模型'}</span>
       </div>
       <div
         ref={containerRef}
         onScroll={handleScroll}
-        className="conversation-list my-2 flex-1 overflow-y-auto pr-1"
+        className="conversation-list min-h-0 flex-1 overflow-y-auto px-4 py-3"
       >
         {messages.length === 0 ? (
-          <div className="px-4 py-8 text-sm text-slate-400 dark:text-slate-500">
-            输入内容后开始对话
+          <div className="flex h-full items-center justify-center text-sm text-[var(--app-text-muted)]">
+            选择模型后输入问题，开始与 {assistantName} 对话
           </div>
         ) : (
           <ChatMessageList
@@ -121,11 +125,13 @@ const AiChatPanel = ({ model, assistantName, endpoint }: AiChatPanelProps) => {
           />
         )}
       </div>
-      <ChatInput
-        pending={sending}
-        onSend={(question) => void handleSend(question)}
-        onCancel={handleCancel}
-      />
+      <div className="shrink-0 p-4">
+        <ChatInput
+          pending={sending}
+          onSend={(question) => void handleSend(question)}
+          onCancel={handleCancel}
+        />
+      </div>
     </div>
   )
 }
