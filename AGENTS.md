@@ -1,81 +1,68 @@
-# AI Agent Guide
+# study-java-react AI 协作入口
 
-## Project Snapshot
+本文件是后续 AI 进入 `study-java-react` 时的薄入口与规则索引。长期执行规则、架构边界和稳定知识放在 `.agents/`。
 
-- `study-java-react` is a private React 19 + TypeScript + Vite 7 admin frontend.
-- UI stack: Ant Design 6, Tailwind CSS 4, `@ant-design/icons`, `@icon-park/react`.
-- State/API stack: Zustand for login actions, Axios for HTTP, `localStorage` for auth tokens.
-- Runtime shape: SPA built by Vite, served locally by Vite dev/preview or in production by Nginx from `dist/`.
-- Environment modes live in `env/.env.daily`, `env/.env.pre`, and `env/.env.prod`.
-- Vitest 5 + jsdom unit tests are configured (`pnpm test`); CI runs ESLint, tests, and production build.
+## 项目定位与事实
 
-## Sibling Repositories
+- **定位**：React 19 + TypeScript 5.9 + Vite 7 后台管理前端 SPA。
+- **核心技术栈**：React 19、`react-router-dom` 7、Ant Design 6、Tailwind CSS 4、`@ant-design/icons`、`@icon-park/react`、Zustand 5、Axios、`localStorage` Token 存储、ECharts 6、STOMP/WebSocket、Vitest 5 + `@testing-library/react` + jsdom。
+- **包管理与环境**：`pnpm@10.33.0`，Node 22+；环境变量目录为 `env/`（`env/.env.daily`、`env/.env.pre`、`env/.env.prod`），生产产物输出 `dist/` 由 Nginx 托管。
+- **CI 现状**：`.github/workflows/quality.yml` 在 PR 及推送 `main`/`master` 时运行 `pnpm lint:ci`、`pnpm test`、`pnpm build:prod`；`pnpm check` 运行 `pnpm lint:ci && pnpm build:prod`（不含测试，需单独跑 `pnpm test`）。
+- **关联姊妹仓**（位于 `/Users/opera/Documents/my-repositories/`）：
+  - `study-java`：Spring Boot 3 + Maven 后端，是接口契约、DTO/VO 与权限注解的真相来源。其 `docker-compose.yml` 创建 `study-java-network` 及 MySQL/Redis/后端；本仓库 compose 仅运行 React 容器并加入该网络。
+  - `study-java-vue`：同一后端的 Vue 3 + Element Plus + Pinia 原版前端。本仓复刻并对齐其核心行为，但依赖与局部实现存在差异（如 Vue 侧使用了 lodash/dayjs/uuid/MD5，本仓已精简），切勿盲目跨仓套用结论。
 
-This repo is the React version of a three-part system; the sibling repos live next to it under `/Users/opera/Documents/my-repositories/`:
+## 先读什么
 
-- `/Users/opera/Documents/my-repositories/study-java` — the Java backend (Maven, `pom.xml`). Its `docker-compose.yml` creates `study-java-network` plus MySQL, Redis, and the API. This repo's own `docker-compose.yml` only runs the React container and joins that network.
-- `/Users/opera/Documents/my-repositories/study-java-vue` — the Vue 3 sibling frontend (Element Plus, Pinia, vue-router 4) for the same backend.
+1. 先读与任务相关的 `.agents/core/` 规则文档。
+2. 涉及目录、页面域与生成物时读 [.agents/core/project-overview.md](.agents/core/project-overview.md)。
+3. 涉及路由、动态菜单注册、常驻模块、认证会话、Axios 或插件时读 [.agents/core/architecture.md](.agents/core/architecture.md)。
+4. 运行命令、CI 或 Docker 前读 [.agents/core/development.md](.agents/core/development.md)。
+5. 编写或声称测试覆盖前读 [.agents/core/verification.md](.agents/core/verification.md)。
 
-Notes for agents:
+## 规则索引
 
-- The React version was written to mirror the Vue version's behavior (see the `request.ts` response interceptor comment); when backend contract questions arise, the Vue repo and the backend repo are the reference sources.
-- Ollama、DeepSeek、文件上传和 404 已在本仓库实现。Vue 的对话页额外做了 Markdown 渲染，接口和页面入口以本仓库路由为准。
-- Do not carry conclusions across repos blindly: dependency usage differs (e.g. lodash/dayjs/uuid/MD5 are actually imported in the Vue repo, while they were unused and removed here), and shared patterns (axios timeout, URL building, error toasts) may have drifted apart.
+- [.agents/core/project-overview.md](.agents/core/project-overview.md)：项目用途、姊妹仓关系、目录结构与生成物。
+- [.agents/core/architecture.md](.agents/core/architecture.md)：路由与动态菜单注册模型、常驻 `system`/`monitor` 模块、认证/会话生命周期、Axios 刷新与构建插件。
+- [.agents/core/development.md](.agents/core/development.md)：Node/pnpm 环境、环境变量模式、开发/检查/构建命令、CI 与 Docker。
+- [.agents/core/decision-gates.md](.agents/core/decision-gates.md)：可直接做 vs 须先确认、精简优先、极简代码洁癖与规则沉淀模板。
+- [.agents/core/documentation-policy.md](.agents/core/documentation-policy.md)：`.agents/` 与 `docs/` 的文档归属规则。
+- [.agents/core/verification.md](.agents/core/verification.md)：按改动风险分级的最小充分验证与动态路由/常驻模块回归要求。
+- [.agents/standards/git-contribution-hygiene.md](.agents/standards/git-contribution-hygiene.md)：固定提交身份、禁止 AI 尾注、Merge commit、Husky 钩子与推送回退。
 
-## Start Here
+## 默认工作方式
 
-- Read [.agents/project-overview.md](.agents/project-overview.md) for project purpose, directory map, and generated files.
-- Read [.agents/development.md](.agents/development.md) before running commands.
-- Read [.agents/architecture.md](.agents/architecture.md) before changing routes, auth, API modules, layout, or build plugins.
-- Read [.agents/testing.md](.agents/testing.md) before claiming test coverage or adding regression tests.
+1. 定位功能域与用户可见行为，先读直接相关的路由、页面、API、Store 与工具文件。
+2. 查真实调用链：view/component → store/hook → `src/apis/**` → `src/utils/request.ts`（后端契约对照 `study-java`）。
+3. 核上下游边界：认证/会话变更须联合追踪 `src/utils/request.ts`、`src/utils/token.ts`、`src/utils/event-emits.ts`、`src/router/route-helpers.tsx`、`src/App.tsx`。
+4. 写前先用 `rg` 查重，优先复用已有 `src/utils/`、`src/hooks/`、`src/components/ui/` 与 `src/apis/`。
+5. 对照 [.agents/core/decision-gates.md](.agents/core/decision-gates.md) 判断是否需要先请用户确认。
+6. 保持分层：业务页遵循后台菜单驱动（除已批准常驻的 `dashboard`、`user/info`、`password`、`system`、`monitor` 外，不擅自加进 `staticLayoutRoutes`）；API 调用统一走共享 `request` 实例。
+7. 做最小必要修改，沿用 Ant Design、Tailwind 工具类、路由 `handle` 元数据（`title`/`icon`/`hidden`）与现有 API 封装风格。
+8. 完成后按 [.agents/core/verification.md](.agents/core/verification.md) 运行最小充分验证（`pnpm typecheck`、`pnpm lint:ci`、`pnpm test`，必要时 `pnpm build:prod`）。
+9. 未获用户明确授权，不执行提交、推送、合并或历史改写。
 
-## High-Value Paths
+## 代码取舍
 
-- `src/router/index.tsx` defines the static shell (login/register/layout/404), layout route id, and `patchRoutesOnNavigation` deep-link hook.
-- `src/router/ensure-dynamic-routes.ts` is the idempotent registrar: `getRoutes` + `buildRoute` + `router.patchRoutes`.
-- `src/utils/build-route.tsx` maps backend menu trees to React Router children.
-- `src/router/route-helpers.tsx` contains token/guest guards only; session-end router reset lives in `src/App.tsx`.
-- `src/layout/index.tsx` generates the sidebar menu from the backend route tree (plus static shell entries such as dashboard).
-- `src/store/modules/system.ts` owns `hasAddedRoutes` and the backend route tree.
-- `src/utils/request.ts` is the shared Axios instance with auth headers, token refresh, and error handling.
-- `src/utils/token.ts` owns token storage keys and helpers.
-- `src/utils/websocket.ts` is the shared STOMP/SockJS client (server-monitor push + order-paid notifications).
-- `src/utils/order-workflow.ts` owns payment idempotency keys, checkout draft relay, place-order validation, and order-state-conflict detection.
-- `src/store/modules/login.ts` owns login/logout actions.
-- `src/apis/` contains backend API wrappers and DTO/VO types.
-- `src/views/` contains page-level business modules.
-- `src/plugins/file-structure.ts` generates `public/file-structure.json` and serves `/api/project/file-structure` in dev.
+- **防过度防御**：几乎不会发生的边界或并发问题，先讲清概率并经用户确认后再加，严禁为“理论上更稳”私自膨胀代码。
+- **入口单次校验**：外部数据（后端 API 响应、表单输入、后端菜单树、WebSocket 载荷、Storage/URL 参数等）只在边界校验与收窄一次，内部靠 TypeScript 严格类型流转，禁止层层重复判断。
+- **拒绝提前抽象**：单次使用的逻辑就近内联（至少 2 个长期真实调用方或隔离明确复杂性才抽 `src/hooks/`、`src/utils/` 或 `src/components/ui/`），禁止无边界价值的换名/透传包装。
+- **控制复杂度**：非必要不用 `try/catch`（禁止 `throw` + 紧邻 `catch` 当局部控制流；Axios 错误提示与 token 刷新已在 `src/utils/request.ts` 统一处理），能单函数清晰搞定的别硬拆；语义不同路径保持分开，不硬合带开关的函数。
+- **严格类型与减法优先**：TS/TSX 禁写 `any`（外部/错误边界收窄后消费），满足 `eslint . --max-warnings 0` 与 `tsc -b` 零警告；改完默认追求相关代码变少，变多时必须是新的真实业务行为。
 
-## Default Workflow For AI Agents
+## 不要碰的内容
 
-1. Read the relevant route, page, API, store, and utility files before editing.
-2. Keep changes small and aligned with existing Ant Design, Tailwind utility classes, route handles, and API wrapper style.
-3. For new pages, add the page under `src/views/` with a path that `src/utils/build-route.tsx` can resolve from the backend `component` field, and add a matching menu in the backend; update the shared icon mapping if needed. `staticLayoutRoutes` retains dashboard, profile, password, and the user-approved Vue-compatible system/monitor modules. Other business pages stay backend-driven. Merge duplicate directories and patch new backend children into their resident parents; do not discard the entire backend branch.
-4. For backend calls, add or update a typed wrapper in `src/apis/` and call the shared `request` instance.
-5. For auth/session behavior, trace `src/utils/request.ts`, `src/utils/token.ts`, `src/utils/event-emits.ts`, and `src/router/route-helpers.tsx` together.
-6. Add regression tests with the configured Vitest runner (see .agents/testing.md); keep utility tests beside the source as `*.test.ts`.
-7. Run the smallest useful validation first, then broader checks before handoff.
+- 生成物与依赖目录：`node_modules/`、`dist/`、`dist-ssr/`、`coverage/`、`*.tsbuildinfo`、`public/file-structure.json`（由 `src/plugins/file-structure.ts` 生成并被 git 忽略）、`.husky/_/`。
+- 锁文件：`pnpm-lock.yaml` 仅通过 `pnpm` 命令更新，禁止手改。
+- 凭据与环境文件：`env/.env.*` 修改需谨慎，严禁将真实密钥、Token 或私钥写入代码、文档或提交说明。
+- 路由红线：动态路由 `component` 须可解析到 `src/views/**`（`.vue` 后缀自动映射为 `.tsx`），含 `layout` 的值使用常驻 `MainLayout`，禁止嵌套第二层外壳；登出/失效重置必须切换 `RouterProvider` 的 `key`。
+- 提交钩子：`.husky/pre-commit` 运行 `pnpm exec lint-staged`，`.husky/commit-msg` 校验 Conventional Commits，禁止私自删除或绕过。
 
-## Common Commands
+## 交付要求
 
-- Install: `pnpm install`
-- Daily dev server: `pnpm dev`
-- Pre/prod-mode dev servers: `pnpm dev:pre`, `pnpm dev:prod`
-- Tests: `pnpm test`
-- Typecheck: `pnpm typecheck`
-- Lint: `pnpm lint`
-- Strict CI lint: `pnpm lint:ci`
-- Production build: `pnpm build:prod`
-- Full project check: `pnpm check`
-- Preview builds: `pnpm preview`, `pnpm preview:pre`, `pnpm preview:prod`
-- Docker image: `docker build -t study-java-react .`
+每次交付至少说明：
 
-## Important Constraints
-
-- Do not manually edit generated or dependency output: `node_modules/`, `dist/`, `dist-ssr/`, `*.tsbuildinfo`, or `public/file-structure.json`.
-- Do not hand-edit `pnpm-lock.yaml`; use `pnpm` commands when dependencies change.
-- `public/file-structure.json` is generated by `src/plugins/file-structure.ts` during Vite build/start and is ignored by git.
-- Environment variables are loaded from `env/`, not root `.env`, because `vite.config.ts` sets `envDir: 'env'`.
-- The app assumes backend API compatibility with the endpoint paths under `src/apis/`; this repo does not include the backend — the Java backend lives at `/Users/opera/Documents/my-repositories/study-java`.
-- Keep route `handle.title`, `handle.icon`, and `handle.hidden` accurate because they drive menus and browser tab behavior.
-- Dynamic route `component` values from the backend should resolve to files under `src/views/**` (`.vue` suffixes are mapped to `.tsx`). Values containing `layout` use the resident `MainLayout` and must not wrap a second shell.
+1. **改了什么**：涉及的页面、路由、组件、API、Store、工具与测试文件。
+2. **为什么这么改**：根因、取舍或与后端/Vue 姊妹仓的对齐点。
+3. **做了哪些验证**：实际执行的命令与结果（如 `pnpm lint:ci`、`pnpm test`、`pnpm typecheck`、`pnpm build:prod`）。
+4. **没有验证什么或还依赖哪些外部环境**：例如真实后端 API、WebSocket 推送、DeepSeek 服务、Nginx 代理等。
